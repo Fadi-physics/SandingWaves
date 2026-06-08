@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الموجات الموقوفة على وتر — د. فادي سكران</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --blue:#2563eb; --red:#dc2626; --green:#16a34a; --amber:#fef3c7;
+    --bg:#f1f5f9; --card:#ffffff; --cardin:#f8fafc; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; }
+  body{ background:var(--bg); color:var(--text); }
+  body.lang-ar{ font-family:'Amiri','Noto Naskh Arabic',serif; }
+  body.lang-he{ font-family:'Heebo',system-ui,sans-serif; }
+  body.lang-en{ font-family:'Inter',system-ui,sans-serif; }
+  .num{ direction:ltr; unicode-bidi:embed; font-variant-numeric:tabular-nums; }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:0.85rem; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .switch{ position:relative; width:44px; height:24px; flex:0 0 auto; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider-t{ position:absolute; inset:0; background:#cbd5e1; border-radius:9999px; transition:.25s; }
+  .slider-t:before{ content:""; position:absolute; height:18px; width:18px; inset-inline-start:3px; top:3px; background:#fff; border-radius:9999px; transition:.25s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + .slider-t{ background:var(--green); }
+  .switch input:checked + .slider-t:before{ transform:translateX(20px); }
+  html[dir="rtl"] .switch input:checked + .slider-t:before{ transform:translateX(-20px); }
+  .lang-btn{ transition:transform .2s, box-shadow .2s; }
+  .lang-btn:hover{ transform:translateY(-3px); box-shadow:0 10px 24px rgba(37,99,235,.18); }
+  table.meas th, table.meas td{ text-align:center; padding:.25rem .35rem; border-bottom:1px solid var(--border); }
+  table.meas th{ color:var(--muted); font-weight:600; font-size:.78rem; }
+  .scroll-200{ max-height:170px; overflow-y:auto; }
+  details>summary{ cursor:pointer; list-style:none; } details>summary::-webkit-details-marker{ display:none; }
+  .barwrap{ background:#eef2f7; border-radius:9999px; height:20px; overflow:hidden; }
+  .bar{ height:100%; border-radius:9999px; transition:width .4s; }
+  .stepbtn{ width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--blue);font-weight:700;font-size:16px;line-height:1;cursor:pointer; touch-action:manipulation; flex:0 0 auto; }
+  .stepbtn:hover{ background:#eff6ff; } .stepbtn:active{ transform:scale(.93); }
+  .freqbtn{ min-width:46px;height:42px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--green);font-weight:700;font-size:15px;cursor:pointer; touch-action:none; user-select:none; flex:0 0 auto; }
+  .freqbtn:hover{ background:#f0fdf4; } .freqbtn:active{ transform:scale(.95); background:#dcfce7; }
+</style>
+</head>
+<body class="lang-ar">
+
+<!-- ============ LANDING ============ -->
+<div id="landing" class="min-h-screen flex flex-col items-center justify-center px-6">
+  <div class="text-center mb-2">
+    <div class="text-3xl md:text-4xl font-bold" style="color:var(--blue)">د. فادي سكران · ד״ר פאדי סקראן · Dr. Fadi Sakran</div>
+    <div class="mt-2 text-base md:text-lg" style="color:var(--muted)">المختبر الفيزيائي التفاعلي · המעבדה הפיזיקלית האינטראקטיבית · Interactive Physics Laboratory</div>
+  </div>
+  <div class="mt-6 mb-8 text-center"><div class="text-xl md:text-2xl font-semibold">الموجات الموقوفة على وتر · גלים עומדים במיתר · Standing Waves on a String</div></div>
+  <div class="text-sm mb-4" style="color:var(--muted)">اختر لغة المحاكاة — בחר שפה — Choose language</div>
+  <div class="flex flex-col sm:flex-row gap-4">
+    <button onclick="enter('ar')" class="lang-btn card px-10 py-5 text-2xl font-bold" style="font-family:'Amiri',serif; color:var(--blue)">العربية</button>
+    <button onclick="enter('he')" class="lang-btn card px-10 py-5 text-2xl font-bold" style="font-family:'Heebo',sans-serif; color:var(--blue)">עברית</button>
+    <button onclick="enter('en')" class="lang-btn card px-10 py-5 text-2xl font-bold" style="font-family:'Inter',sans-serif; color:var(--blue)">English</button>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden max-w-[1500px] mx-auto px-3 md:px-5 py-4 relative">
+  <button id="backBtn" onclick="goBack()" class="card px-3 py-1.5 text-sm font-medium absolute top-4 end-4 z-10" style="color:var(--blue)">🌐 <span id="backLabel"></span></button>
+
+  <header class="text-center pt-2 pb-3">
+    <h1 id="brand" class="text-2xl md:text-3xl font-bold" style="color:var(--blue)"></h1>
+    <p id="labSubtitle" class="text-sm" style="color:var(--muted)"></p>
+    <h2 id="simTitle" class="mt-1 text-lg md:text-xl font-semibold"></h2>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+    <div class="card p-3"><div class="font-bold mb-1 text-sm">📖 <span data-i18n="descTitle"></span></div><p class="text-xs leading-relaxed" data-i18n="descBody" style="color:var(--muted)"></p></div>
+    <div class="card p-3"><div class="font-bold mb-1 text-sm">🎯 <span data-i18n="objTitle"></span></div><p class="text-xs leading-relaxed" data-i18n="objBody" style="color:var(--muted)"></p></div>
+    <div class="card p-3"><div class="font-bold mb-1 text-sm">📋 <span data-i18n="insTitle"></span></div><ol id="insList" class="text-xs leading-relaxed list-decimal ps-5" style="color:var(--muted)"></ol></div>
+  </div>
+
+  <details class="card p-3 mb-4">
+    <summary class="font-bold flex items-center gap-2 text-sm">🧮 <span data-i18n="theoryTitle"></span> <span class="text-xs font-normal" style="color:var(--muted)">▾</span></summary>
+    <div class="mt-3 text-sm leading-relaxed" style="color:var(--muted)">
+      <p data-i18n="theoryIntro" class="mb-2"></p>
+      <div class="my-3 space-y-2 text-center"><div id="eq1"></div><div id="eq2"></div><div id="eq3"></div></div>
+      <p data-i18n="theoryAfter" class="mb-2"></p><p data-i18n="theoryNote" class="text-xs italic"></p>
+    </div>
+  </details>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+    <!-- RIGHT: parameters (steppers) + table -->
+    <div class="xl:col-span-3 xl:order-1 space-y-4">
+      <div class="card p-4">
+        <div class="font-bold mb-3 text-sm" data-i18n="controlsTitle"></div>
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs flex-1" data-i18n="lengthLabel"></span>
+            <button class="stepbtn" onclick="stepParam('L',-1)">−</button>
+            <span class="num text-sm font-bold" style="width:64px;text-align:center" id="LVal"></span>
+            <button class="stepbtn" onclick="stepParam('L',1)">+</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs flex-1" data-i18n="tensionLabel"></span>
+            <button class="stepbtn" onclick="stepParam('T',-1)">−</button>
+            <span class="num text-sm font-bold" style="width:64px;text-align:center" id="TVal"></span>
+            <button class="stepbtn" onclick="stepParam('T',1)">+</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs flex-1" data-i18n="densityLabel"></span>
+            <button class="stepbtn" onclick="stepParam('mu',-1)">−</button>
+            <span class="num text-sm font-bold" style="width:64px;text-align:center" id="muVal"></span>
+            <button class="stepbtn" onclick="stepParam('mu',1)">+</button>
+          </div>
+        </div>
+        <div class="rounded-lg p-2 my-3 text-center text-xs" style="background:var(--cardin)">
+          <span data-i18n="speedLabel"></span>: <span class="num font-bold" id="vVal" style="color:var(--blue)"></span> <span class="num">m/s</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 rounded-lg p-2 mb-3" style="background:var(--amber)">
+          <span class="text-xs font-medium" data-i18n="noiseLabel"></span>
+          <label class="switch"><input type="checkbox" id="noise"><span class="slider-t"></span></label>
+        </div>
+        <button id="recordBtn" onclick="record()" class="w-full py-2.5 rounded-lg text-sm font-bold text-white shadow-md mb-2" style="background:var(--green)" data-i18n="recordBtn"></button>
+        <button onclick="resetAll()" class="w-full py-2 rounded-lg text-sm font-semibold" style="background:#e2e8f0;color:var(--text)" data-i18n="resetBtn"></button>
+        <div id="recNote" class="text-center text-xs mt-2 h-4" style="color:var(--red)"></div>
+      </div>
+
+      <div class="card p-3">
+        <div class="font-bold mb-2 text-sm" data-i18n="tableTitle"></div>
+        <div class="scroll-200"><table class="meas w-full text-sm">
+          <thead><tr><th>#</th><th>n</th><th class="num">f (Hz)</th><th>✕</th></tr></thead>
+          <tbody id="tbody"></tbody></table></div>
+        <div id="emptyMsg" class="text-center text-xs py-2" style="color:var(--muted)"></div>
+        <div class="flex gap-2 mt-2">
+          <button onclick="clearAll()" class="flex-1 py-1.5 rounded-lg text-xs font-medium" style="background:#e2e8f0" data-i18n="clearAll"></button>
+          <button onclick="exportCSV()" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-white" style="background:var(--blue)" data-i18n="exportCSV"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: wave + frequency stepper + readouts -->
+    <div class="xl:col-span-5 xl:order-2">
+      <div class="card p-4">
+        <div id="statusBar" class="text-center font-bold mb-2 py-2 rounded-lg"></div>
+        <canvas id="stringCanvas" class="w-full" style="height:330px"></canvas>
+
+        <div class="mt-3">
+          <div class="flex justify-between items-baseline mb-2 px-1">
+            <span class="text-sm font-semibold" data-i18n="freqLabel"></span>
+            <span class="text-[11px]" style="color:var(--muted)"><span class="num">1</span> – <span class="num" id="fMaxLbl"></span> Hz</span>
+          </div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button class="freqbtn" data-step="-1">−1</button>
+            <button class="freqbtn" data-step="-0.1">−0.1</button>
+            <div class="num text-2xl font-bold px-3 py-1 rounded-lg" style="color:var(--green);background:var(--cardin);min-width:130px;text-align:center" id="fBig"></div>
+            <button class="freqbtn" data-step="0.1">+0.1</button>
+            <button class="freqbtn" data-step="1">+1</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="rounded-lg p-2 text-center" style="background:var(--cardin)">
+            <div class="text-[11px]" style="color:var(--muted)" data-i18n="rdHarm"></div>
+            <div class="num text-lg font-bold" id="rdHarmV" style="color:var(--red)"></div>
+          </div>
+          <div class="rounded-lg p-2 text-center" style="background:var(--cardin)">
+            <div class="text-[11px]" style="color:var(--muted)" data-i18n="rdFreq"></div>
+            <div class="num text-lg font-bold" id="rdFreqV" style="color:var(--green)"></div><div class="num text-[10px]" style="color:var(--muted)">Hz</div>
+          </div>
+          <div class="rounded-lg p-2 text-center" style="background:var(--cardin)">
+            <div class="text-[11px]" style="color:var(--muted)" data-i18n="rdWave"></div>
+            <div class="num text-lg font-bold" id="rdWaveV" style="color:var(--blue)"></div><div class="num text-[10px]" style="color:var(--muted)">m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEFT: graph (hand-drawn) + comparison -->
+    <div class="xl:col-span-4 xl:order-3 space-y-4">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="font-bold text-sm" data-i18n="graphTitle"></div>
+          <button id="trendBtn" onclick="toggleTrend()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background:var(--red)"></button>
+        </div>
+        <canvas id="scatter" class="w-full" style="height:240px"></canvas>
+        <div id="fitInfo" class="text-center text-sm mt-2 num" style="min-height:1.2rem;color:var(--red)"></div>
+      </div>
+      <div class="card p-4">
+        <div class="font-bold mb-3 text-sm" data-i18n="compTitle"></div>
+        <div id="compHint" class="text-sm text-center py-2" style="color:var(--muted)"></div>
+        <div id="compBox" class="hidden space-y-3">
+          <div><div class="flex justify-between text-sm mb-1"><span data-i18n="vSlope"></span><span class="num font-bold" id="vSlopeV" style="color:var(--green)"></span></div>
+            <div class="barwrap"><div class="bar" id="vSlopeBar" style="background:var(--green);width:0%"></div></div></div>
+          <div><div class="flex justify-between text-sm mb-1"><span data-i18n="vTheo"></span><span class="num font-bold" id="vTheoV" style="color:var(--blue)"></span></div>
+            <div class="barwrap"><div class="bar" id="vTheoBar" style="background:var(--blue);width:0%"></div></div></div>
+          <div class="text-center text-sm font-semibold pt-1" style="border-top:1px solid var(--border)">
+            <span data-i18n="diffLabel"></span>: <span class="num" id="diffV" style="color:var(--red)"></span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <footer class="text-center text-xs py-5" style="color:var(--muted)">© د. فادي سكران — Interactive Physics Laboratory</footer>
+</div>
+
+<script>
+/* ===================== TRANSLATIONS ===================== */
+const T_ = {
+  ar:{ brand:'د. فادي سكران', labSubtitle:'المختبر الفيزيائي التفاعلي', simTitle:'الموجات الموقوفة على وتر', langName:'العربية',
+    descTitle:'الوصف', descBody:'وتر مثبّت من طرفيه يهتزّ. اضبط التردد لتكوين موجة موقوفة بعددٍ محدّد من البطون (أنصاف أطوال موجيّة)، وقِس تردد كلّ توافقيّة.',
+    objTitle:'الهدف', objBody:'اكتشاف أنّ تردد التوافقيّة f يتناسب طرديًّا مع رقمها n، واستخراج سرعة الموجة من ميل الخطّ ومقارنتها بالقيمة النظريّة.',
+    insTitle:'التعليمات',
+    ins:['اضبط طول الوتر L وقوة الشدّ T والكثافة μ بالأزرار + و −.','اضبط التردد f بالأزرار أسفل الرسم حتى تكبر السعة وتظهر موجة موقوفة واضحة.','عند ظهور الموجة الموقوفة اضغط «سجّل القياس» — تظهر النقطة في الرسم تلقائيًّا.','كرّر حتى n = 8 كحدٍّ أقصى.','اضغط «أضف خط الاتجاه» ثمّ قارن السرعة المقاسة بالنظريّة.'],
+    theoryTitle:'النظرية', theoryIntro:'على وترٍ طوله L مثبّت من طرفيه تتكوّن موجاتٌ موقوفة عند ترددات معيّنة (التوافقيّات):',
+    theoryAfter:'بما أنّ f يتناسب مع n، فإنّ ميل الخطّ يساوي v/2L، ومنه نحسب سرعة الموجة v = 2L·m ونقارنها بالقيمة النظريّة √(T/μ).',
+    theoryNote:'ملاحظة: سرعة تأرجح الوتر في الرسم توضيحيّة؛ المهمّ هو شكل الموجة الموقوفة وعدد العُقد.',
+    controlsTitle:'المعطيات', lengthLabel:'الطول L (m)', tensionLabel:'قوة الشدّ T (N)', densityLabel:'الكثافة μ',
+    freqLabel:'التردد f', speedLabel:'v = √(T/μ)', resetBtn:'إعادة ضبط', noiseLabel:'خطأ القياس (3–5%)', recordBtn:'سجّل القياس',
+    standing:n=>'موجة موقوفة!  n = '+n, tuneHint:'اضبط التردد لتكوين موجة موقوفة', dupNote:'هذه التوافقيّة مسجّلة',
+    rdHarm:'التوافقيّة n', rdFreq:'التردد f', rdWave:'الطول الموجي λ',
+    tableTitle:'القياسات', clearAll:'محو الكل', exportCSV:'تصدير CSV', emptyTable:'لا قياسات بعد',
+    graphTitle:'النتائج: f بدلالة n', xAxis:'رقم التوافقيّة n', yAxis:'التردد f (Hz)',
+    addTrend:'أضف خط الاتجاه', removeTrend:'أزل خط الاتجاه',
+    compTitle:'حساب سرعة الموجة', vSlope:'v = 2L·m (الميل)', vTheo:'v = √(T/μ) (نظريّ)', diffLabel:'نسبة الفرق', compHint:'سجّل قياسين على الأقل ثمّ أضف خط الاتجاه',
+    backConfirm:'العودة ستمحو القياسات الحالية. متابعة؟', paramConfirm:'تغيير المعطيات سيمحو القياسات. متابعة؟', clearConfirm:'محو جميع القياسات؟',
+    csvN:'التوافقية_n', csvF:'التردد_Hz' },
+  he:{ brand:'ד״ר פאדי סקראן', labSubtitle:'המעבדה הפיזיקלית האינטראקטיבית', simTitle:'גלים עומדים במיתר', langName:'עברית',
+    descTitle:'תיאור', descBody:'מיתר המקובע בשני קצותיו רוטט. כווננו את התדירות ליצירת גל עומד עם מספר בטנים מסוים (חצאי אורכי גל), ומדדו את תדירות כל הרמוניה.',
+    objTitle:'מטרה', objBody:'לגלות שתדירות ההרמוניה f פרופורציונית למספרה n, ולחלץ את מהירות הגל משיפוע הקו ולהשוותה לערך התיאורטי.',
+    insTitle:'הוראות',
+    ins:['כווננו את אורך המיתר L, כוח המתיחה T והצפיפות μ בעזרת כפתורי + ו−.','כווננו את התדירות f בכפתורים שמתחת לאיור עד שהמשרעת גדלה ונוצר גל עומד ברור.','כשהגל העומד מופיע לחצו «תעד מדידה» — הנקודה מופיעה בגרף אוטומטית.','חזרו עד n = 8 לכל היותר.','לחצו «הוסף קו מגמה» והשוו את המהירות הנמדדת לתיאורטית.'],
+    theoryTitle:'תיאוריה', theoryIntro:'על מיתר באורך L המקובע בשני קצותיו נוצרים גלים עומדים בתדירויות מסוימות (ההרמוניות):',
+    theoryAfter:'מאחר ש‑f פרופורציונית ל‑n, שיפוע הקו שווה ל‑v/2L, וממנו מחשבים את מהירות הגל v = 2L·m ומשווים לערך התיאורטי √(T/μ).',
+    theoryNote:'הערה: מהירות התנודה של המיתר באיור היא להמחשה; מה שחשוב הוא צורת הגל העומד ומספר הצמתים.',
+    controlsTitle:'נתונים', lengthLabel:'אורך L (m)', tensionLabel:'כוח המתיחה T (N)', densityLabel:'צפיפות μ',
+    freqLabel:'תדירות f', speedLabel:'v = √(T/μ)', resetBtn:'איפוס', noiseLabel:'שגיאת מדידה (3–5%)', recordBtn:'תעד מדידה',
+    standing:n=>'גל עומד!  n = '+n, tuneHint:'כווננו את התדירות ליצירת גל עומד', dupNote:'הרמוניה זו כבר תועדה',
+    rdHarm:'הרמוניה n', rdFreq:'תדירות f', rdWave:'אורך גל λ',
+    tableTitle:'מדידות', clearAll:'נקה הכל', exportCSV:'ייצוא CSV', emptyTable:'אין מדידות עדיין',
+    graphTitle:'תוצאות: f כתלות ב‑n', xAxis:'מספר ההרמוניה n', yAxis:'תדירות f (Hz)',
+    addTrend:'הוסף קו מגמה', removeTrend:'הסר קו מגמה',
+    compTitle:'חישוב מהירות הגל', vSlope:'v = 2L·m (שיפוע)', vTheo:'v = √(T/μ) (תיאורטי)', diffLabel:'אחוז הפרש', compHint:'תעדו לפחות שתי מדידות והוסיפו קו מגמה',
+    backConfirm:'חזרה תמחק את המדידות הנוכחיות. להמשיך?', paramConfirm:'שינוי הנתונים ימחק את המדידות. להמשיך?', clearConfirm:'למחוק את כל המדידות?',
+    csvN:'הרמוניה_n', csvF:'תדירות_Hz' },
+  en:{ brand:'Dr. Fadi Sakran', labSubtitle:'Interactive Physics Laboratory', simTitle:'Standing Waves on a String', langName:'English',
+    descTitle:'Description', descBody:'A string fixed at both ends vibrates. Tune the frequency to form a standing wave with a given number of antinodes (half-wavelengths), and measure each harmonic frequency.',
+    objTitle:'Objective', objBody:'Discover that the harmonic frequency f is proportional to its number n, then extract the wave speed from the slope and compare it to theory.',
+    insTitle:'Instructions',
+    ins:['Set the string length L, tension T and density μ with the + and − buttons.','Tune the frequency f with the buttons below the figure until the amplitude grows into a clear standing wave.','When the standing wave appears, press “Record measurement” — the point appears on the graph automatically.','Repeat up to n = 8 maximum.','Press “Add trend line”, then compare the measured speed to theory.'],
+    theoryTitle:'Theory', theoryIntro:'On a string of length L fixed at both ends, standing waves form at certain frequencies (the harmonics):',
+    theoryAfter:'Since f is proportional to n, the slope equals v/2L, from which the wave speed is v = 2L·m, compared with the theoretical value √(T/μ).',
+    theoryNote:'Note: the swing speed of the string in the figure is illustrative; what matters is the shape of the standing wave and the number of nodes.',
+    controlsTitle:'Parameters', lengthLabel:'Length L (m)', tensionLabel:'Tension T (N)', densityLabel:'Density μ',
+    freqLabel:'Frequency f', speedLabel:'v = √(T/μ)', resetBtn:'Reset', noiseLabel:'Measurement error (3–5%)', recordBtn:'Record measurement',
+    standing:n=>'Standing wave!  n = '+n, tuneHint:'Tune the frequency to form a standing wave', dupNote:'This harmonic is already recorded',
+    rdHarm:'Harmonic n', rdFreq:'Frequency f', rdWave:'Wavelength λ',
+    tableTitle:'Measurements', clearAll:'Clear all', exportCSV:'Export CSV', emptyTable:'No measurements yet',
+    graphTitle:'Results: f vs n', xAxis:'Harmonic number n', yAxis:'Frequency f (Hz)',
+    addTrend:'Add trend line', removeTrend:'Remove trend line',
+    compTitle:'Wave speed calculation', vSlope:'v = 2L·m (slope)', vTheo:'v = √(T/μ) (theory)', diffLabel:'Difference', compHint:'Record at least two measurements and add a trend line',
+    backConfirm:'Going back will clear current measurements. Continue?', paramConfirm:'Changing parameters will clear measurements. Continue?', clearConfirm:'Clear all measurements?',
+    csvN:'harmonic_n', csvF:'frequency_Hz' }
+};
+
+/* ===================== STATE ===================== */
+const NMAX=8;
+const S={ lang:'ar', noise:false, trend:false, L:1.0, T:40, mu:0.01, f:20, fmax:280,
+          meas:[], phase:0, lastT:0, prev:{L:1.0,T:40,mu:0.01}, _raf:false };
+const $=id=>document.getElementById(id);
+function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+const STEP={L:0.05,T:1,mu:0.001}, RANGE={L:[0.5,2],T:[10,100],mu:[0.002,0.02]};
+
+/* ===================== PHYSICS ===================== */
+function speed(){ return Math.sqrt(S.T/S.mu); }
+function f1(){ return speed()/(2*S.L); }
+const RES_W=0.06, AT_RES=0.04;
+function harmonicInfo(){
+  const v=speed(), f0=v/(2*S.L), nFloat=S.f/f0, n=Math.round(nFloat);
+  if(n<1||n>NMAX) return {n:0,fn:0,detune:1,amp:0,lambda:0,v,f0};
+  const detune=Math.abs(nFloat-n);
+  return { n, fn:n*f0, detune, amp:1/(1+Math.pow(detune/RES_W,2)), lambda:2*S.L/n, v, f0 };
+}
+
+/* ===================== ENTER / BACK ===================== */
+function enter(lang){
+  S.lang=lang; $('landing').classList.add('hidden'); $('app').classList.remove('hidden');
+  applyTranslations(); renderMath(); updateFreqRange(); refreshAll();
+  if(!S._raf){ S._raf=true; S.lastT=performance.now(); requestAnimationFrame(loop); }
+}
+function goBack(){ if(S.meas.length>0 && !confirm(T_[S.lang].backConfirm)) return; S.meas=[]; S.trend=false; $('app').classList.add('hidden'); $('landing').classList.remove('hidden'); }
+
+/* ===================== TRANSLATIONS ===================== */
+function applyTranslations(){
+  const t=T_[S.lang];
+  document.documentElement.lang=S.lang; document.documentElement.dir=(S.lang==='en')?'ltr':'rtl'; document.body.className='lang-'+S.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(typeof t[k]==='string') el.textContent=t[k]; });
+  $('brand').textContent=t.brand; $('labSubtitle').textContent=t.labSubtitle; $('simTitle').textContent=t.simTitle; $('backLabel').textContent=t.langName;
+  $('trendBtn').textContent=S.trend?t.removeTrend:t.addTrend;
+  const ol=$('insList'); ol.innerHTML=''; t.ins.forEach(s=>{const li=document.createElement('li'); li.textContent=s; ol.appendChild(li);});
+  if(!$('app').classList.contains('hidden')) drawGraph();
+}
+function renderMath(){ if(!window.katex){ setTimeout(renderMath,150); return; }
+  katex.render('f_n = \\dfrac{n}{2L}\\sqrt{\\dfrac{T}{\\mu}}',$('eq1'),{throwOnError:false});
+  katex.render('v=\\sqrt{\\dfrac{T}{\\mu}}\\qquad \\lambda_n=\\dfrac{2L}{n}',$('eq2'),{throwOnError:false});
+  katex.render('f_n=\\dfrac{v}{2L}\\,n \\;\\Rightarrow\\; v=2L\\cdot m',$('eq3'),{throwOnError:false}); }
+
+/* ===================== CONTROLS ===================== */
+function updateFreqRange(){ S.fmax=Math.max(20,Math.round(8.49*f1())); $('fMaxLbl').textContent=S.fmax; if(S.f>S.fmax){S.f=S.fmax;} }
+function stepParam(id,dir){
+  let v=+(S[id]+dir*STEP[id]).toFixed(3);
+  v=Math.min(RANGE[id][1],Math.max(RANGE[id][0],v));
+  if(v===S[id]) return;
+  if(S.meas.length>0){ if(!confirm(T_[S.lang].paramConfirm)) return; S.meas=[]; S.trend=false; }
+  S[id]=v; S.prev[id]=v; updateFreqRange(); refreshAll();
+}
+function stepFreq(d){ S.f=Math.min(S.fmax,Math.max(1,+(S.f+d).toFixed(2))); refreshReadouts(); }
+$('noise').addEventListener('change',e=>{ S.noise=e.target.checked; });
+function resetAll(){ S.L=1.0;S.T=40;S.mu=0.01;S.f=20;S.meas=[];S.trend=false;S.noise=false;S.prev={L:1.0,T:40,mu:0.01}; $('noise').checked=false; updateFreqRange(); refreshAll(); }
+
+/* ===================== READOUTS ===================== */
+function refreshReadouts(){
+  const t=T_[S.lang];
+  $('LVal').textContent=S.L.toFixed(2); $('TVal').textContent=S.T.toFixed(0); $('muVal').textContent=S.mu.toFixed(3);
+  $('fBig').textContent=S.f.toFixed(2)+' Hz'; $('vVal').textContent=speed().toFixed(1);
+  const h=harmonicInfo(), atRes=(h.n>=1&&h.detune<AT_RES);
+  $('rdHarmV').textContent=(h.n>=1)?h.n:'—'; $('rdFreqV').textContent=S.f.toFixed(1); $('rdWaveV').textContent=(h.n>=1)?h.lambda.toFixed(3):'—';
+  const sb=$('statusBar');
+  if(atRes){ sb.textContent=t.standing(h.n); sb.style.background='#dcfce7'; sb.style.color=cssv('--green'); }
+  else { sb.textContent=t.tuneHint; sb.style.background='#f1f5f9'; sb.style.color=cssv('--muted'); }
+  const rb=$('recordBtn'); rb.style.opacity=atRes?'1':'0.5'; rb.style.cursor=atRes?'pointer':'not-allowed';
+}
+
+/* ===================== RECORD / TABLE ===================== */
+function record(){
+  const h=harmonicInfo(); if(!(h.n>=1&&h.n<=NMAX&&h.detune<AT_RES)) return;
+  if(S.meas.some(m=>m.n===h.n)){ flashNote(T_[S.lang].dupNote); return; }
+  let fRec=h.fn; if(S.noise){ const err=0.03+Math.random()*0.02, sign=Math.random()<0.5?-1:1; fRec=h.fn*(1+sign*err); }
+  S.meas.push({n:h.n,f:fRec}); S.meas.sort((a,b)=>a.n-b.n); refreshAll();
+}
+function flashNote(m){ const el=$('recNote'); el.textContent=m; setTimeout(()=>{ if(el.textContent===m) el.textContent=''; },1800); }
+function delRow(i){ S.meas.splice(i,1); refreshAll(); }
+function clearAll(){ if(!S.meas.length) return; if(!confirm(T_[S.lang].clearConfirm)) return; S.meas=[]; S.trend=false; refreshAll(); }
+function renderTable(){
+  const tb=$('tbody'); tb.innerHTML=''; $('emptyMsg').textContent=S.meas.length?'':T_[S.lang].emptyTable; $('emptyMsg').style.display=S.meas.length?'none':'block';
+  S.meas.forEach((m,i)=>{ const tr=document.createElement('tr');
+    tr.innerHTML='<td class="num">'+(i+1)+'</td><td class="num">'+m.n+'</td><td class="num">'+m.f.toFixed(1)+'</td><td><button onclick="delRow('+i+')" style="color:var(--red);font-weight:700">✕</button></td>';
+    tb.appendChild(tr); });
+}
+
+/* ===================== FIT ===================== */
+function fitOrigin(){ if(S.meas.length<2) return null;
+  let sxy=0,sxx=0; S.meas.forEach(p=>{sxy+=p.n*p.f; sxx+=p.n*p.n;}); if(sxx===0) return null;
+  const m=sxy/sxx, my=S.meas.reduce((s,p)=>s+p.f,0)/S.meas.length; let sr=0,st=0;
+  S.meas.forEach(p=>{ sr+=Math.pow(p.f-m*p.n,2); st+=Math.pow(p.f-my,2); });
+  return { m, r2: st===0?1:1-sr/st }; }
+
+/* ===================== GRAPH (hand-drawn canvas) ===================== */
+function niceMax(v){ if(v<=0) return 10; const p=Math.pow(10,Math.floor(Math.log10(v))); const r=v/p; let f; if(r<=1)f=1; else if(r<=2)f=2; else if(r<=5)f=5; else f=10; return f*p; }
+function drawGraph(){
+  const cv=$('scatter'); if(!cv||!cv.clientWidth) return;
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, hpx=240;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(hpx*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(hpx*dpr); }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,hpx);
+  const t=T_[S.lang], padL=46,padR=14,padT=24,padB=42, X0=padL,X1=w-padR,Y0=hpx-padB,Y1=padT, nMax=8.5;
+  const maxN = S.meas.length?Math.max.apply(null,S.meas.map(p=>p.n)):1;
+  const fit=S.trend?fitOrigin():null;
+  let maxF=0; S.meas.forEach(p=>{ if(p.f>maxF)maxF=p.f; });
+  if(fit) maxF=Math.max(maxF, fit.m*Math.min(nMax,maxN+0.6));
+  const yMax=niceMax(maxF>0?maxF*1.12:10);
+  const MX=n=>X0+(n/nMax)*(X1-X0), MY=f=>Y0-(f/yMax)*(Y0-Y1);
+  // grid
+  ctx.strokeStyle='#eef2f7'; ctx.lineWidth=1;
+  for(let n=1;n<=8;n++){ ctx.beginPath(); ctx.moveTo(MX(n),Y0); ctx.lineTo(MX(n),Y1); ctx.stroke(); }
+  const yt=5; for(let i=0;i<=yt;i++){ const yy=Y0-(Y0-Y1)*i/yt; ctx.beginPath(); ctx.moveTo(X0,yy); ctx.lineTo(X1,yy); ctx.stroke(); }
+  // axes
+  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X0,Y1); ctx.lineTo(X0,Y0); ctx.lineTo(X1,Y0); ctx.stroke();
+  // tick labels
+  ctx.fillStyle='#64748b'; ctx.font='11px sans-serif'; ctx.direction='ltr';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let n=1;n<=8;n++) ctx.fillText(String(n),MX(n),Y0+6);
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let i=0;i<=yt;i++){ const yy=Y0-(Y0-Y1)*i/yt; ctx.fillText((yMax*i/yt).toFixed(0),X0-6,yy); }
+  // trend line
+  if(fit){ const xEnd=Math.min(nMax+0.6,nMax+0.6); ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.moveTo(MX(0),MY(0)); ctx.lineTo(MX(Math.min(8.5,maxN+0.6)),MY(fit.m*Math.min(8.5,maxN+0.6))); ctx.stroke();
+    $('fitInfo').textContent='f = '+fit.m.toFixed(2)+' · n   |   R² = '+fit.r2.toFixed(4);
+  } else { $('fitInfo').textContent=''; }
+  // points
+  S.meas.forEach(p=>{ const px=MX(p.n),py=MY(p.f); ctx.beginPath(); ctx.arc(px,py,5.5,0,Math.PI*2); ctx.fillStyle='#16a34a'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke(); });
+  // titles
+  ctx.fillStyle='#1e293b'; ctx.font='12px sans-serif'; ctx.direction=(S.lang==='en')?'ltr':'rtl';
+  ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillText(t.xAxis,(X0+X1)/2,hpx-9);
+  ctx.textAlign=(S.lang==='en')?'left':'right'; ctx.textBaseline='top'; ctx.fillText(t.yAxis,(S.lang==='en')?X0:X1,5);
+  // empty hint
+  if(S.meas.length===0){ ctx.fillStyle='#94a3b8'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.direction=(S.lang==='en')?'ltr':'rtl'; ctx.fillText(t.emptyTable,(X0+X1)/2,(Y0+Y1)/2); }
+}
+function toggleTrend(){
+  if(S.meas.length<2 && !S.trend){ const el=$('fitInfo'); el.style.color=cssv('--muted'); el.textContent=T_[S.lang].compHint; setTimeout(()=>{el.style.color=cssv('--red'); el.textContent='';},1800); return; }
+  S.trend=!S.trend; $('trendBtn').textContent=S.trend?T_[S.lang].removeTrend:T_[S.lang].addTrend; drawGraph(); refreshComparison();
+}
+
+/* ===================== COMPARISON ===================== */
+function refreshComparison(){
+  const fit=S.trend?fitOrigin():null;
+  if(!fit){ $('compBox').classList.add('hidden'); $('compHint').style.display='block'; $('compHint').textContent=T_[S.lang].compHint; return; }
+  $('compHint').style.display='none'; $('compBox').classList.remove('hidden');
+  const vS=2*S.L*fit.m, vT=speed(), mx=Math.max(vS,vT);
+  $('vSlopeV').textContent=vS.toFixed(1)+' m/s'; $('vTheoV').textContent=vT.toFixed(1)+' m/s';
+  $('vSlopeBar').style.width=(vS/mx*100).toFixed(1)+'%'; $('vTheoBar').style.width=(vT/mx*100).toFixed(1)+'%';
+  $('diffV').textContent=(Math.abs(vS-vT)/vT*100).toFixed(1)+' %';
+}
+
+/* ===================== REFRESH ===================== */
+function refreshAll(){ if(S.meas.length<2) S.trend=false; refreshReadouts(); renderTable(); drawGraph(); refreshComparison(); $('trendBtn').textContent=S.trend?T_[S.lang].removeTrend:T_[S.lang].addTrend; }
+
+/* ===================== STRING ANIMATION ===================== */
+function loop(now){ const dt=Math.min(0.05,(now-S.lastT)/1000); S.lastT=now; S.phase+=2*Math.PI*0.8*dt; drawString(); requestAnimationFrame(loop); }
+function drawString(){
+  const cv=$('stringCanvas'); if(!cv||!cv.clientWidth) return;
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, hpx=330;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(hpx*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(hpx*dpr); }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,hpx);
+  const marginX=30, midY=hpx/2, x0=marginX, x1=w-marginX, span=x1-x0, h=harmonicInfo(), near=h.n>=1, maxAmp=midY-34, osc=Math.cos(S.phase);
+  ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,midY); ctx.lineTo(x1,midY); ctx.stroke();
+  ctx.fillStyle='#94a3b8'; ctx.fillRect(x0-6,midY-38,6,76); ctx.fillRect(x1,midY-38,6,76);
+  if(near){
+    const n=h.n, A=Math.max(maxAmp*h.amp,8), resonant=h.detune<AT_RES;
+    if(h.amp>0.25){ for(let k=0;k<n;k++){ const xa=x0+span*(k/n), xb=x0+span*((k+1)/n); ctx.fillStyle=(k%2===0)?'rgba(37,99,235,0.07)':'rgba(220,38,38,0.06)'; ctx.fillRect(xa,midY-A-6,xb-xa,2*A+12); } }
+    ctx.strokeStyle='rgba(37,99,235,0.28)'; ctx.lineWidth=1; ctx.setLineDash([5,4]);
+    for(const s of [1,-1]){ ctx.beginPath(); for(let i=0;i<=span;i++){ const xf=i/span, y=midY-s*A*Math.sin(n*Math.PI*xf); i?ctx.lineTo(x0+i,y):ctx.moveTo(x0+i,y); } ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.strokeStyle='#2563eb'; ctx.lineWidth=3.5; ctx.beginPath();
+    for(let i=0;i<=span;i++){ const xf=i/span, y=midY-A*Math.sin(n*Math.PI*xf)*osc; i?ctx.lineTo(x0+i,y):ctx.moveTo(x0+i,y); } ctx.stroke();
+    if(resonant){
+      ctx.fillStyle='#dc2626'; for(let k=0;k<=n;k++){ const xn=x0+span*(k/n); ctx.beginPath(); ctx.arc(xn,midY,4.5,0,Math.PI*2); ctx.fill(); }
+      ctx.fillStyle='#16a34a'; for(let k=0;k<n;k++){ const xf=(k+0.5)/n, xa=x0+span*xf, y=midY-A*Math.sin(n*Math.PI*xf)*osc; ctx.beginPath(); ctx.arc(xa,y,4,0,Math.PI*2); ctx.fill(); }
+    }
+  } else { const A=6; ctx.strokeStyle='#94a3b8'; ctx.lineWidth=2.5; ctx.beginPath(); for(let i=0;i<=span;i++){ const xf=i/span, y=midY-A*Math.sin(Math.PI*xf)*osc; i?ctx.lineTo(x0+i,y):ctx.moveTo(x0+i,y); } ctx.stroke(); }
+}
+
+/* ===================== CSV ===================== */
+function exportCSV(){
+  if(!S.meas.length) return; const t=T_[S.lang], BOM='\uFEFF';
+  const rows=S.meas.map(m=>m.n+','+m.f.toFixed(2));
+  const csv=BOM+[t.csvN+','+t.csvF,...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='standing-waves-measurements.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ===================== HOLD-TO-REPEAT on frequency buttons ===================== */
+function attachRepeat(btn){
+  const step=parseFloat(btn.getAttribute('data-step')); let to=null,iv=null;
+  const start=e=>{ e.preventDefault(); stepFreq(step); to=setTimeout(()=>{ iv=setInterval(()=>stepFreq(step),55); },330); };
+  const stop=()=>{ clearTimeout(to); clearInterval(iv); to=iv=null; };
+  btn.addEventListener('pointerdown',start); btn.addEventListener('pointerup',stop);
+  btn.addEventListener('pointerleave',stop); btn.addEventListener('pointercancel',stop);
+}
+document.querySelectorAll('.freqbtn').forEach(attachRepeat);
+window.addEventListener('resize',()=>{ drawString(); drawGraph(); });
+</script>
+</body>
+</html>
