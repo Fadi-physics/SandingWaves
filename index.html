@@ -1,457 +1,1262 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الموجات الموقوفة على وتر — د. فادي سكران</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{ --blue:#2563eb; --red:#dc2626; --green:#16a34a; --amber:#fef3c7;
-    --bg:#f1f5f9; --card:#ffffff; --cardin:#f8fafc; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; }
-  body{ background:var(--bg); color:var(--text); }
-  body.lang-ar{ font-family:'Amiri','Noto Naskh Arabic',serif; }
-  body.lang-he{ font-family:'Heebo',system-ui,sans-serif; }
-  body.lang-en{ font-family:'Inter',system-ui,sans-serif; }
-  .num{ direction:ltr; unicode-bidi:embed; font-variant-numeric:tabular-nums; }
-  .card{ background:var(--card); border:1px solid var(--border); border-radius:0.85rem; box-shadow:0 1px 2px rgba(0,0,0,.04); }
-  .switch{ position:relative; width:44px; height:24px; flex:0 0 auto; }
-  .switch input{ opacity:0; width:0; height:0; }
-  .slider-t{ position:absolute; inset:0; background:#cbd5e1; border-radius:9999px; transition:.25s; }
-  .slider-t:before{ content:""; position:absolute; height:18px; width:18px; inset-inline-start:3px; top:3px; background:#fff; border-radius:9999px; transition:.25s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
-  .switch input:checked + .slider-t{ background:var(--green); }
-  .switch input:checked + .slider-t:before{ transform:translateX(20px); }
-  html[dir="rtl"] .switch input:checked + .slider-t:before{ transform:translateX(-20px); }
-  .lang-btn{ transition:transform .2s, box-shadow .2s; }
-  .lang-btn:hover{ transform:translateY(-3px); box-shadow:0 10px 24px rgba(37,99,235,.18); }
-  table.meas th, table.meas td{ text-align:center; padding:.25rem .35rem; border-bottom:1px solid var(--border); }
-  table.meas th{ color:var(--muted); font-weight:600; font-size:.78rem; }
-  .scroll-200{ max-height:170px; overflow-y:auto; }
-  details>summary{ cursor:pointer; list-style:none; } details>summary::-webkit-details-marker{ display:none; }
-  .barwrap{ background:#eef2f7; border-radius:9999px; height:20px; overflow:hidden; }
-  .bar{ height:100%; border-radius:9999px; transition:width .4s; }
-  .stepbtn{ width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--blue);font-weight:700;font-size:16px;line-height:1;cursor:pointer; touch-action:manipulation; flex:0 0 auto; }
-  .stepbtn:hover{ background:#eff6ff; } .stepbtn:active{ transform:scale(.93); }
-  .freqbtn{ min-width:46px;height:42px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--green);font-weight:700;font-size:15px;cursor:pointer; touch-action:none; user-select:none; flex:0 0 auto; }
-  .freqbtn:hover{ background:#f0fdf4; } .freqbtn:active{ transform:scale(.95); background:#dcfce7; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة الموجات الموقوفة على وتر</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Heebo:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for Math Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --warning: #f59e0b;
+            --warning-bg: #fef3c7;
+            --border-color: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Amiri', serif; /* Default Arabic */
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        html[lang="he"] body { font-family: 'Heebo', sans-serif; }
+        html[lang="en"] body { font-family: 'Inter', sans-serif; }
+
+        .ltr-text { direction: ltr; display: inline-block; unicode-bidi: embed; }
+
+        /* Screens */
+        #lang-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100; transition: opacity 0.5s;
+        }
+        #app-screen { display: none; padding: 1rem; max-width: 1600px; margin: 0 auto; }
+
+        /* Typography & Header */
+        h1, h2, h3 { color: var(--primary); margin-bottom: 0.5rem; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;}
+        .lang-btn-small { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); transition: 0.2s; }
+        .lang-btn-small:hover { color: var(--primary); }
+
+        /* Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+            .main-grid { grid-template-columns: 1fr 2fr 1fr; }
+        }
+
+        /* Cards & Containers */
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 1.25rem;
+            border: 1px solid var(--border-color);
+        }
+        .intro-box { background: #eff6ff; border-inline-start: 4px solid var(--primary); padding: 1rem; margin-bottom: 1rem; border-radius: 4px; }
+        .theory-section { margin-bottom: 1rem; }
+        .theory-content { display: none; padding: 1rem; background: #f8fafc; border-radius: 8px; margin-top: 0.5rem; border: 1px solid var(--border-color); }
+
+        /* Controls */
+        .mode-selector {
+            width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color);
+            background: #f8fafc; font-family: inherit; font-size: 1rem; color: var(--text-main);
+            margin-bottom: 1rem; cursor: pointer; outline: none;
+        }
+        .mode-selector:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2); }
+        
+        .control-group { margin-bottom: 1rem; }
+        .control-header { display: flex; justify-content: space-between; margin-bottom: 0.25rem; font-weight: 600;}
+        .num-control {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #f1f5f9; border-radius: 8px; padding: 0.25rem;
+        }
+        .btn-ctrl {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 6px; width: 36px; height: 36px; font-size: 1.25rem;
+            cursor: pointer; display: flex; justify-content: center; align-items: center;
+            user-select: none; touch-action: none; transition: 0.1s; color: var(--primary);
+        }
+        .btn-ctrl:active { background: var(--border-color); transform: scale(0.95); }
+        .btn-ctrl:disabled { opacity: 0.5; cursor: not-allowed; }
+        .val-display { font-weight: bold; min-width: 60px; text-align: center; font-family: monospace; font-size: 1.1rem; }
+
+        .target-n-wrapper {
+            background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; display: none;
+        }
+
+        /* Freq Controls Special */
+        .freq-controls { display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.5rem; }
+        .freq-controls .btn-ctrl { width: auto; padding: 0 0.5rem; font-size: 1rem; }
+        .freq-val { background: var(--text-main); color: white; padding: 0.5rem 1rem; border-radius: 6px; font-weight: bold; font-family: monospace; font-size: 1.2rem; min-width: 100px; text-align: center;}
+
+        /* Canvas Wrapper */
+        .canvas-container { width: 100%; background: #000; border-radius: 8px; overflow: hidden; position: relative; border: 2px solid #334155; }
+        #string-canvas { display: block; width: 100%; height: 250px; }
+        
+        /* Status Bar */
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--text-main); color: white; padding: 0.5rem 1rem;
+            border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .res-indicator { width: 100%; height: 6px; background: #334; border-radius: 3px; margin-top: 5px; overflow: hidden; position: relative;}
+        .res-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.1s, background 0.2s; }
+
+        /* Readouts */
+        .readouts { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .readout-box { flex: 1; background: #f1f5f9; padding: 0.5rem; border-radius: 8px; text-align: center; border: 1px solid var(--border-color); }
+        .readout-box span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+        .readout-box strong { font-size: 1.2rem; color: var(--primary); font-family: monospace; }
+
+        /* Buttons */
+        .btn {
+            display: inline-block; padding: 0.5rem 1rem; border-radius: 6px; border: none;
+            font-family: inherit; font-weight: 600; cursor: pointer; transition: 0.2s;
+            text-align: center; width: 100%;
+        }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: var(--success-hover); }
+        .btn-success:disabled { background: #9ca3af; cursor: not-allowed; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { background: #f1f5f9; }
+
+        /* Toggle Switch */
+        .toggle-wrapper {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--warning-bg); padding: 0.5rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #fcd34d;
+        }
+        .switch { position: relative; display: inline-block; width: 40px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--danger); }
+        html[dir="rtl"] input:checked + .slider:before { transform: translateX(-16px); }
+        html[dir="ltr"] input:checked + .slider:before { transform: translateX(16px); }
+
+        /* Table */
+        .table-container { max-height: 250px; overflow-y: auto; margin-bottom: 1rem; border: 1px solid var(--border-color); border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; text-align: center; font-size: 0.9rem;}
+        th { background: #f8fafc; padding: 0.5rem; position: sticky; top: 0; border-bottom: 2px solid var(--border-color); z-index: 10;}
+        td { padding: 0.5rem; border-bottom: 1px solid var(--border-color); font-family: monospace; }
+        .del-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1rem; }
+
+        /* Chart Canvas */
+        #chart-canvas { width: 100%; height: 300px; border: 1px solid var(--border-color); border-radius: 6px; background: white; margin-bottom: 1rem; }
+
+        /* Speed Card */
+        .speed-card { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 1rem; transition: all 0.3s;}
+        .speed-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+        .speed-bar-container { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 1rem; }
+        .speed-bar { height: 100%; }
+
+        /* Modal Overlay */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-box { background: white; padding: 2rem; border-radius: 12px; max-width: 400px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-btns { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+    </style>
 </head>
-<body class="lang-ar">
+<body>
 
-<!-- ============ LANDING ============ -->
-<div id="landing" class="min-h-screen flex flex-col items-center justify-center px-6">
-  <div class="text-center mb-2">
-    <div class="text-3xl md:text-4xl font-bold" style="color:var(--blue)">د. فادي سكران · ד״ר פאדי סקראן · Dr. Fadi Sakran</div>
-    <div class="mt-2 text-base md:text-lg" style="color:var(--muted)">المختبر الفيزيائي التفاعلي · המעבדה הפיזיקלית האינטראקטיבית · Interactive Physics Laboratory</div>
-  </div>
-  <div class="mt-6 mb-8 text-center"><div class="text-xl md:text-2xl font-semibold">الموجات الموقوفة على وتر · גלים עומדים במיתר · Standing Waves on a String</div></div>
-  <div class="text-sm mb-4" style="color:var(--muted)">اختر لغة المحاكاة — בחר שפה — Choose language</div>
-  <div class="flex flex-col sm:flex-row gap-4">
-    <button onclick="enter('ar')" class="lang-btn card px-10 py-5 text-2xl font-bold" style="font-family:'Amiri',serif; color:var(--blue)">العربية</button>
-    <button onclick="enter('he')" class="lang-btn card px-10 py-5 text-2xl font-bold" style="font-family:'Heebo',sans-serif; color:var(--blue)">עברית</button>
-    <button onclick="enter('en')" class="lang-btn card px-10 py-5 text-2xl font-bold" style="font-family:'Inter',sans-serif; color:var(--blue)">English</button>
-  </div>
-</div>
-
-<!-- ============ APP ============ -->
-<div id="app" class="hidden max-w-[1500px] mx-auto px-3 md:px-5 py-4 relative">
-  <button id="backBtn" onclick="goBack()" class="card px-3 py-1.5 text-sm font-medium absolute top-4 end-4 z-10" style="color:var(--blue)">🌐 <span id="backLabel"></span></button>
-
-  <header class="text-center pt-2 pb-3">
-    <h1 id="brand" class="text-2xl md:text-3xl font-bold" style="color:var(--blue)"></h1>
-    <p id="labSubtitle" class="text-sm" style="color:var(--muted)"></p>
-    <h2 id="simTitle" class="mt-1 text-lg md:text-xl font-semibold"></h2>
-  </header>
-
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-    <div class="card p-3"><div class="font-bold mb-1 text-sm">📖 <span data-i18n="descTitle"></span></div><p class="text-xs leading-relaxed" data-i18n="descBody" style="color:var(--muted)"></p></div>
-    <div class="card p-3"><div class="font-bold mb-1 text-sm">🎯 <span data-i18n="objTitle"></span></div><p class="text-xs leading-relaxed" data-i18n="objBody" style="color:var(--muted)"></p></div>
-    <div class="card p-3"><div class="font-bold mb-1 text-sm">📋 <span data-i18n="insTitle"></span></div><ol id="insList" class="text-xs leading-relaxed list-decimal ps-5" style="color:var(--muted)"></ol></div>
-  </div>
-
-  <details class="card p-3 mb-4">
-    <summary class="font-bold flex items-center gap-2 text-sm">🧮 <span data-i18n="theoryTitle"></span> <span class="text-xs font-normal" style="color:var(--muted)">▾</span></summary>
-    <div class="mt-3 text-sm leading-relaxed" style="color:var(--muted)">
-      <p data-i18n="theoryIntro" class="mb-2"></p>
-      <div class="my-3 space-y-2 text-center"><div id="eq1"></div><div id="eq2"></div><div id="eq3"></div></div>
-      <p data-i18n="theoryAfter" class="mb-2"></p><p data-i18n="theoryNote" class="text-xs italic"></p>
-    </div>
-  </details>
-
-  <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-
-    <!-- RIGHT: parameters (steppers) + table -->
-    <div class="xl:col-span-3 xl:order-1 space-y-4">
-      <div class="card p-4">
-        <div class="font-bold mb-3 text-sm" data-i18n="controlsTitle"></div>
-        <div class="space-y-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xs flex-1" data-i18n="lengthLabel"></span>
-            <button class="stepbtn" onclick="stepParam('L',-1)">−</button>
-            <span class="num text-sm font-bold" style="width:64px;text-align:center" id="LVal"></span>
-            <button class="stepbtn" onclick="stepParam('L',1)">+</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs flex-1" data-i18n="tensionLabel"></span>
-            <button class="stepbtn" onclick="stepParam('T',-1)">−</button>
-            <span class="num text-sm font-bold" style="width:64px;text-align:center" id="TVal"></span>
-            <button class="stepbtn" onclick="stepParam('T',1)">+</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs flex-1" data-i18n="densityLabel"></span>
-            <button class="stepbtn" onclick="stepParam('mu',-1)">−</button>
-            <span class="num text-sm font-bold" style="width:64px;text-align:center" id="muVal"></span>
-            <button class="stepbtn" onclick="stepParam('mu',1)">+</button>
-          </div>
+    <div id="lang-screen">
+        <h1 style="font-family: 'Amiri', serif; margin-bottom: 0;">محاكاة الموجات الموقوفة</h1>
+        <h2 style="font-family: 'Heebo', sans-serif; color: #475569; margin-bottom: 0;">הדמיית גלים עומדים</h2>
+        <h3 style="font-family: 'Inter', sans-serif; color: #64748b; margin-bottom: 2rem;">Standing Waves Simulation</h3>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+            <button class="btn btn-outline" style="width: auto; padding: 0.75rem 2rem; font-size: 1.2rem; background: white;" onclick="initApp('ar')">العربية</button>
+            <button class="btn btn-outline" style="width: auto; padding: 0.75rem 2rem; font-size: 1.2rem; background: white; font-family: 'Heebo', sans-serif;" onclick="initApp('he')">עברית</button>
+            <button class="btn btn-outline" style="width: auto; padding: 0.75rem 2rem; font-size: 1.2rem; background: white; font-family: 'Inter', sans-serif;" onclick="initApp('en')">English</button>
         </div>
-        <div class="rounded-lg p-2 my-3 text-center text-xs" style="background:var(--cardin)">
-          <span data-i18n="speedLabel"></span>: <span class="num font-bold" id="vVal" style="color:var(--blue)"></span> <span class="num">m/s</span>
-        </div>
-        <div class="flex items-center justify-between gap-2 rounded-lg p-2 mb-3" style="background:var(--amber)">
-          <span class="text-xs font-medium" data-i18n="noiseLabel"></span>
-          <label class="switch"><input type="checkbox" id="noise"><span class="slider-t"></span></label>
-        </div>
-        <button id="recordBtn" onclick="record()" class="w-full py-2.5 rounded-lg text-sm font-bold text-white shadow-md mb-2" style="background:var(--green)" data-i18n="recordBtn"></button>
-        <button onclick="resetAll()" class="w-full py-2 rounded-lg text-sm font-semibold" style="background:#e2e8f0;color:var(--text)" data-i18n="resetBtn"></button>
-        <div id="recNote" class="text-center text-xs mt-2 h-4" style="color:var(--red)"></div>
-      </div>
-
-      <div class="card p-3">
-        <div class="font-bold mb-2 text-sm" data-i18n="tableTitle"></div>
-        <div class="scroll-200"><table class="meas w-full text-sm">
-          <thead><tr><th>#</th><th>n</th><th class="num">f (Hz)</th><th>✕</th></tr></thead>
-          <tbody id="tbody"></tbody></table></div>
-        <div id="emptyMsg" class="text-center text-xs py-2" style="color:var(--muted)"></div>
-        <div class="flex gap-2 mt-2">
-          <button onclick="clearAll()" class="flex-1 py-1.5 rounded-lg text-xs font-medium" style="background:#e2e8f0" data-i18n="clearAll"></button>
-          <button onclick="exportCSV()" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-white" style="background:var(--blue)" data-i18n="exportCSV"></button>
-        </div>
-      </div>
     </div>
 
-    <!-- CENTER: wave + frequency stepper + readouts -->
-    <div class="xl:col-span-5 xl:order-2">
-      <div class="card p-4">
-        <div id="statusBar" class="text-center font-bold mb-2 py-2 rounded-lg"></div>
-        <canvas id="stringCanvas" class="w-full" style="height:330px"></canvas>
+    <div id="app-screen">
+        <header class="header-top">
+            <div>
+                <h1 id="title_main">محاكاة الموجات الموقوفة على وتر</h1>
+                <p id="title_sub" style="color: var(--text-muted);">د. فادي سكران - المختبر الفيزيائي التفاعلي</p>
+            </div>
+            <button class="lang-btn-small" onclick="requestLangChange()" title="תגיד שפה / Change Language / تغيير اللغة">🌐</button>
+        </header>
 
-        <div class="mt-3">
-          <div class="flex justify-between items-baseline mb-2 px-1">
-            <span class="text-sm font-semibold" data-i18n="freqLabel"></span>
-            <span class="text-[11px]" style="color:var(--muted)"><span class="num">1</span> – <span class="num" id="fMaxLbl"></span> Hz</span>
-          </div>
-          <div class="flex items-center justify-center gap-2 flex-wrap">
-            <button class="freqbtn" data-step="-1">−1</button>
-            <button class="freqbtn" data-step="-0.1">−0.1</button>
-            <div class="num text-2xl font-bold px-3 py-1 rounded-lg" style="color:var(--green);background:var(--cardin);min-width:130px;text-align:center" id="fBig"></div>
-            <button class="freqbtn" data-step="0.1">+0.1</button>
-            <button class="freqbtn" data-step="1">+1</button>
-          </div>
+        <div class="intro-box">
+            <strong id="intro_desc_title">📖 الوصف: </strong><span id="intro_desc">دراسة خصائص الموجات الموقوفة على وتر مشدود.</span><br>
+            <strong id="intro_goal_title">🎯 الهدف: </strong><span id="intro_goal">إيجاد العلاقات بين التردد والتوافقيات، الطول، وقوة الشد لاستنتاج سرعة الموجة.</span><br>
+            <strong id="intro_inst_title">📋 التعليمات: </strong><span id="intro_inst">اختر نوع التجربة، واضبط المتغيرات حتى تحصل على رنين (موجة بأكبر سعة)، ثم سجل القياس.</span>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 mt-4">
-          <div class="rounded-lg p-2 text-center" style="background:var(--cardin)">
-            <div class="text-[11px]" style="color:var(--muted)" data-i18n="rdHarm"></div>
-            <div class="num text-lg font-bold" id="rdHarmV" style="color:var(--red)"></div>
-          </div>
-          <div class="rounded-lg p-2 text-center" style="background:var(--cardin)">
-            <div class="text-[11px]" style="color:var(--muted)" data-i18n="rdFreq"></div>
-            <div class="num text-lg font-bold" id="rdFreqV" style="color:var(--green)"></div><div class="num text-[10px]" style="color:var(--muted)">Hz</div>
-          </div>
-          <div class="rounded-lg p-2 text-center" style="background:var(--cardin)">
-            <div class="text-[11px]" style="color:var(--muted)" data-i18n="rdWave"></div>
-            <div class="num text-lg font-bold" id="rdWaveV" style="color:var(--blue)"></div><div class="num text-[10px]" style="color:var(--muted)">m</div>
-          </div>
+        <div class="theory-section">
+            <button class="btn btn-outline" style="text-align: start; display: flex; justify-content: space-between;" onclick="toggleTheory()">
+                <span id="theory_btn">الخلفية النظرية والمعادلات</span>
+                <span id="theory_icon">▼</span>
+            </button>
+            <div class="theory-content" id="theory_box">
+                <p id="theory_text1" style="margin-bottom: 0.5rem;">تردد التوافقية $n$، وسرعة الموجة $v$، والطول الموجي $\lambda$:</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; margin-bottom: 1rem;" dir="ltr">
+                    <span id="eq_f"></span>
+                    <span id="eq_v"></span>
+                    <span id="eq_lambda"></span>
+                </div>
+                <p id="theory_text2">تلميح: رسم التردد بدلالة متغيرات محددة (مثل $n$ أو $1/L$ أو $\sqrt{T}$) يعطي خطاً مستقيماً، مما يسهل حساب سرعة الموجة أو الكثافة الطولية من ميله.</p>
+            </div>
         </div>
-      </div>
+
+        <div class="main-grid">
+            
+            <!-- Left Column: Chart & Results -->
+            <div class="col-left">
+                <div class="card" style="margin-bottom: 1rem;">
+                    <h3 id="chart_title">الرسم البياني</h3>
+                    <canvas id="chart-canvas"></canvas>
+                    <button class="btn btn-outline" id="btn_trendline" onclick="toggleTrendline()" style="margin-top: 0.5rem;">أضف خط الاتجاه</button>
+                    <div id="trendline_info" style="display: none; margin-top: 0.5rem; text-align: center; background: #f8fafc; padding: 0.5rem; border-radius: 6px;" dir="ltr">
+                        <strong style="color: var(--danger);"><span id="eq_trend"></span></strong>
+                        <br><span style="font-size: 0.9rem; color: var(--text-muted);" id="r2_val"></span>
+                    </div>
+                </div>
+
+                <div class="card speed-card" id="results_card">
+                    <h3 id="speed_title">تحليل النتائج (السرعة)</h3>
+                    <div class="speed-row">
+                        <span id="speed_exp_label">القيمة العملية (من الميل):</span>
+                        <strong><span id="val_v_exp" class="ltr-text">--</span> <span id="unit_exp">m/s</span></strong>
+                    </div>
+                    <div class="speed-bar-container"><div class="speed-bar" id="bar_v_exp" style="width: 0%; background: var(--primary);"></div></div>
+                    
+                    <div class="speed-row">
+                        <span id="speed_th_label">القيمة النظرية:</span>
+                        <strong><span id="val_v_th" class="ltr-text">--</span> <span id="unit_th">m/s</span></strong>
+                    </div>
+                    <div class="speed-bar-container"><div class="speed-bar" id="bar_v_th" style="width: 0%; background: var(--text-muted);"></div></div>
+                    
+                    <div style="text-align: center; margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid rgba(0,0,0,0.1);">
+                        <span id="speed_diff_label">نسبة الخطأ:</span>
+                        <strong style="color: var(--danger);"><span id="val_v_diff" class="ltr-text">--</span> %</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Column: String & Freq -->
+            <div class="col-mid">
+                <div class="card">
+                    <div class="status-bar" id="status_bar">
+                        <span id="status_msg">جاهز لبدء التجربة</span>
+                        <span id="hint_msg" style="color: #93c5fd; font-weight: normal; font-size: 0.85rem;"></span>
+                    </div>
+                    <div class="canvas-container" id="canvas-container">
+                        <canvas id="string-canvas"></canvas>
+                    </div>
+                    <div class="res-indicator" title="مؤشر الرنين (Resonance)">
+                        <div class="res-fill" id="res_bar"></div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <h3 id="lbl_f" style="margin-bottom: 0.2rem;">التردد $f$</h3>
+                        <div class="freq-controls">
+                            <button class="btn-ctrl" data-param="f" data-val="-1" data-title="minus_1">−1</button>
+                            <button class="btn-ctrl" data-param="f" data-val="-0.1" data-title="minus_01">−0.1</button>
+                            <div class="freq-val"><span id="val_f" class="ltr-text">10.00</span></div>
+                            <button class="btn-ctrl" data-param="f" data-val="0.1" data-title="plus_01">+0.1</button>
+                            <button class="btn-ctrl" data-param="f" data-val="1" data-title="plus_1">+1</button>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;" id="hint_hold">اضغط مطولاً للتغيير السريع</div>
+                    </div>
+
+                    <div class="readouts">
+                        <div class="readout-box">
+                            <span id="lbl_read_n">التوافقية (n)</span>
+                            <strong><span id="read_n" class="ltr-text">-</span></strong>
+                        </div>
+                        <div class="readout-box">
+                            <span id="lbl_read_f">التردد (Hz)</span>
+                            <strong><span id="read_f" class="ltr-text">-</span></strong>
+                        </div>
+                        <div class="readout-box">
+                            <span id="lbl_read_l">الطول الموجي (m)</span>
+                            <strong><span id="read_l" class="ltr-text">-</span></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Params & Table -->
+            <div class="col-right">
+                <div class="card" style="margin-bottom: 1rem;">
+                    
+                    <select id="mode_selector" class="mode-selector" onchange="changeExperimentMode()">
+                        <option value="fn" id="opt_fn">تجربة 1: التردد f بدلالة التوافقية n</option>
+                        <option value="fl" id="opt_fl">تجربة 2: التردد f بدلالة طول الوتر L</option>
+                        <option value="ft" id="opt_ft">تجربة 3: التردد f بدلالة قوة الشد T</option>
+                    </select>
+
+                    <div id="target_n_container" class="target-n-wrapper">
+                        <div class="control-header"><span id="lbl_target_n">اختر التوافقية المستهدفة (n)</span></div>
+                        <div class="num-control" style="background: white;">
+                            <button class="btn-ctrl" data-param="target_n" data-val="-1">−</button>
+                            <div class="val-display"><span id="val_target_n" class="ltr-text" style="color: var(--primary);">2</span></div>
+                            <button class="btn-ctrl" data-param="target_n" data-val="1">+</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header"><span id="lbl_L">طول الوتر L</span><span class="ltr-text">0.5 - 2.0 m</span></div>
+                        <div class="num-control">
+                            <button class="btn-ctrl" data-param="L" data-val="-1">−</button>
+                            <div class="val-display"><span id="val_L" class="ltr-text">1.00</span></div>
+                            <button class="btn-ctrl" data-param="L" data-val="1">+</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-header"><span id="lbl_T">قوة الشد T</span><span class="ltr-text">10 - 100 N</span></div>
+                        <div class="num-control">
+                            <button class="btn-ctrl" data-param="T" data-val="-1">−</button>
+                            <div class="val-display"><span id="val_T" class="ltr-text">50</span></div>
+                            <button class="btn-ctrl" data-param="T" data-val="1">+</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-header"><span id="lbl_mu">الكثافة الطولية μ</span><span class="ltr-text">0.002 - 0.02 kg/m</span></div>
+                        <div class="num-control">
+                            <button class="btn-ctrl" data-param="mu" data-val="-1">−</button>
+                            <div class="val-display"><span id="val_mu" class="ltr-text">0.010</span></div>
+                            <button class="btn-ctrl" data-param="mu" data-val="1">+</button>
+                        </div>
+                    </div>
+
+                    <div class="toggle-wrapper">
+                        <span id="lbl_error" style="font-weight: bold; color: #92400e;">خطأ القياس (3-5%)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="error_toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-success" id="btn_record" onclick="recordData()" disabled>سجّل القياس</button>
+                    <button class="btn btn-outline" id="btn_reset" onclick="requestReset()" style="margin-top: 0.5rem;">إعادة ضبط المعطيات</button>
+                </div>
+
+                <div class="card">
+                    <h3 id="table_title">جدول القياسات</h3>
+                    <div class="table-container">
+                        <table id="data_table">
+                            <thead>
+                                <tr id="table_head">
+                                    <!-- Populated dynamically -->
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-outline" style="flex: 1; color: var(--danger);" id="btn_clear_data" onclick="clearData()">محو الكل</button>
+                        <button class="btn btn-outline" style="flex: 1;" id="btn_export" onclick="exportCSV()">تصدير CSV</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- LEFT: graph (hand-drawn) + comparison -->
-    <div class="xl:col-span-4 xl:order-3 space-y-4">
-      <div class="card p-4">
-        <div class="flex items-center justify-between mb-2">
-          <div class="font-bold text-sm" data-i18n="graphTitle"></div>
-          <button id="trendBtn" onclick="toggleTrend()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background:var(--red)"></button>
+    <div id="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modal_title" style="margin-bottom: 1rem;"></h3>
+            <p id="modal_msg" style="color: var(--text-muted);"></p>
+            <div class="modal-btns">
+                <button class="btn btn-outline" id="modal_cancel" onclick="closeModal()">إلغاء</button>
+                <button class="btn btn-danger" id="modal_confirm">تأكيد</button>
+            </div>
         </div>
-        <canvas id="scatter" class="w-full" style="height:240px"></canvas>
-        <div id="fitInfo" class="text-center text-sm mt-2 num" style="min-height:1.2rem;color:var(--red)"></div>
-      </div>
-      <div class="card p-4">
-        <div class="font-bold mb-3 text-sm" data-i18n="compTitle"></div>
-        <div id="compHint" class="text-sm text-center py-2" style="color:var(--muted)"></div>
-        <div id="compBox" class="hidden space-y-3">
-          <div><div class="flex justify-between text-sm mb-1"><span data-i18n="vSlope"></span><span class="num font-bold" id="vSlopeV" style="color:var(--green)"></span></div>
-            <div class="barwrap"><div class="bar" id="vSlopeBar" style="background:var(--green);width:0%"></div></div></div>
-          <div><div class="flex justify-between text-sm mb-1"><span data-i18n="vTheo"></span><span class="num font-bold" id="vTheoV" style="color:var(--blue)"></span></div>
-            <div class="barwrap"><div class="bar" id="vTheoBar" style="background:var(--blue);width:0%"></div></div></div>
-          <div class="text-center text-sm font-semibold pt-1" style="border-top:1px solid var(--border)">
-            <span data-i18n="diffLabel"></span>: <span class="num" id="diffV" style="color:var(--red)"></span></div>
-        </div>
-      </div>
     </div>
 
-  </div>
-  <footer class="text-center text-xs py-5" style="color:var(--muted)">© د. فادي سكران — Interactive Physics Laboratory</footer>
-</div>
+    <script>
+        // Translations Dictionary
+        const translations = {
+            ar: {
+                title_main: "محاكاة الموجات الموقوفة على وتر",
+                title_sub: "د. فادي سكران - المختبر الفيزيائي التفاعلي",
+                intro_desc_title: "📖 الوصف: ", intro_desc: "دراسة العلاقة بين تردد الموجة الموقوفة والتوافقيات، طول الوتر، وقوة الشد.",
+                intro_goal_title: "🎯 الهدف: ", intro_goal: "إيجاد سرعة انتشار الموجة أو الكثافة الطولية عملياً ومقارنتها بالقيمة النظرية.",
+                intro_inst_title: "📋 التعليمات: ", intro_inst: "اختر نوع التجربة، واضبط المتغيرات حتى تحصل على رنين (موجة بأكبر سعة)، ثم سجل القياس.",
+                theory_btn: "الخلفية النظرية والمعادلات",
+                theory_text1: "تردد التوافقية $n$، وسرعة الموجة $v$، والطول الموجي $\lambda$:",
+                theory_text2: "تلميح: رسم التردد بدلالة المتغيرات (مثل $n$ أو $1/L$ أو $\\sqrt{T}$) يعطي خطاً مستقيماً، مما يسهل استنتاج الثوابت من ميله.",
+                chart_title: "الرسم البياني", btn_trendline: "أضف خط الاتجاه", remove_trendline: "إخفاء خط الاتجاه",
+                
+                opt_fn: "تجربة 1: التردد f بدلالة التوافقية n",
+                opt_fl: "تجربة 2: التردد f بدلالة طول الوتر L",
+                opt_ft: "تجربة 3: التردد f بدلالة قوة الشد T",
+                lbl_target_n: "التوافقية المستهدفة (n) للقياس:",
+                
+                res_speed: "تحليل النتائج (سرعة الموجة)", res_density: "تحليل النتائج (الكثافة الطولية)",
+                speed_exp_label: "القيمة العملية (من الميل):", speed_th_label: "القيمة النظرية:", speed_diff_label: "نسبة الخطأ:",
+                
+                status_ready: "جاهز لبدء التجربة", status_near: "قريب من الرنين للتوافقية", status_res: "حالة رنين! يمكن التسجيل", 
+                status_recorded: "تم تسجيل القيمة", status_wrong_n: "تحذير: التوافقية الحالية تختلف عن المستهدفة!",
+                hint_near: "بالقرب من",
+                
+                lbl_f: "التردد f", hint_hold: "اضغط مطولاً للتغيير السريع",
+                lbl_read_n: "التوافقية (n)", lbl_read_f: "التردد (Hz)", lbl_read_l: "الطول الموجي (m)",
+                lbl_L: "طول الوتر L", lbl_T: "قوة الشد T", lbl_mu: "الكثافة الطولية μ", lbl_error: "خطأ القياس (3-5%)",
+                btn_record: "سجّل القياس", btn_reset: "إعادة ضبط المعطيات", table_title: "جدول القياسات",
+                btn_clear_data: "محو الكل", btn_export: "تصدير CSV",
+                
+                axis_n: "رقم التوافقية (n)", axis_f: "التردد f (Hz)", axis_inv_L: "مقلوب الطول 1/L (1/m)", axis_sqrt_T: "جذر قوة الشد √T (√N)",
+                th_num: "#", th_n: "n", th_f: "f (Hz)", th_L: "L (m)", th_invL: "1/L", th_T: "T (N)", th_sqrtT: "√T",
+                
+                warn_change_title: "تغيير المعطيات الأساسية", warn_change_msg: "تغيير هذا المعطى سيمحو القياسات الحالية لأنها تابعة لظروف تجربة مختلفة. هل توافق؟",
+                warn_lang_title: "تغيير اللغة", warn_lang_msg: "العودة لصفحة اللغات ستمحو جميع القياسات. هل أنت متأكد؟",
+                btn_cancel: "إلغاء", btn_confirm: "تأكيد"
+            },
+            he: {
+                title_main: "הדמיית גלים עומדים על מיתר",
+                title_sub: "ד\"ר פאדי סקראן - מעבדה פיזיקלית אינטראקטיבית",
+                intro_desc_title: "📖 תיאור: ", intro_desc: "חקירת הקשר בין תדירות הגל העומד והרמוניות, אורך המיתר, ומתיחות.",
+                intro_goal_title: "🎯 מטרה: ", intro_goal: "מציאת מהירות התפשטות הגל או הצפיפות האורכית בניסוי והשוואתן לערך התיאורטי.",
+                intro_inst_title: "📋 הוראות: ", intro_inst: "בחר סוג ניסוי, כוון את המשתנים לקבלת תהודה (גל במשרעת מרבית), ורשום מדידה.",
+                theory_btn: "רקע תיאורטי ומשוואות",
+                theory_text1: "תדירות ההרמוניה $n$, מהירות הגל $v$, ואורך הגל $\\lambda$:",
+                theory_text2: "רמז: שרטוט התדירות כפונקציה של משתנים מתאימים (כגון $n$, $1/L$ או $\\sqrt{T}$) נותן קו ישר שמשיפועו ניתן לחשב את הקבועים.",
+                chart_title: "גרף (התאמה ליניארית)", btn_trendline: "הוסף קו מגמה", remove_trendline: "הסר קו מגמה",
+                
+                opt_fn: "ניסוי 1: תדירות f כתלות בהרמוניה n",
+                opt_fl: "ניסוי 2: תדירות f כתלות באורך המיתר L",
+                opt_ft: "ניסוי 3: תדירות f כתלות במתיחות T",
+                lbl_target_n: "הגדר הרמוניה נדרשת למדידה (n):",
+                
+                res_speed: "ניתוח תוצאות (מהירות הגל)", res_density: "ניתוח תוצאות (צפיפות אורכית)",
+                speed_exp_label: "ערך ניסויי (מהשיפוע):", speed_th_label: "ערך תיאורטי:", speed_diff_label: "שגיאת אחוז:",
+                
+                status_ready: "מוכן להתחלת הניסוי", status_near: "קרוב לתהודה עבור הרמוניה", status_res: "מצב תהודה! ניתן לרשום", 
+                status_recorded: "המדידה נרשמה בהצלחה", status_wrong_n: "שים לב: התהודה היא בהרמוניה שונה מזו שנדרשה!",
+                hint_near: "קרוב ל-",
+                
+                lbl_f: "תדירות f", hint_hold: "לחץ והחזק לשינוי מהיר",
+                lbl_read_n: "הרמוניה (n)", lbl_read_f: "תדירות (Hz)", lbl_read_l: "אורך גל (m)",
+                lbl_L: "אורך המיתר L", lbl_T: "כוח מתיחה T", lbl_mu: "צפיפות אורכית μ", lbl_error: "שגיאת מדידה (3-5%)",
+                btn_record: "רשום מדידה", btn_reset: "אפס נתונים", table_title: "טבלת מדידות",
+                btn_clear_data: "נקה הכל", btn_export: "ייצא ל-CSV",
+                
+                axis_n: "מספר הרמוניה (n)", axis_f: "תדירות f (Hz)", axis_inv_L: "אחד חלקי אורך 1/L (1/m)", axis_sqrt_T: "שורש מתיחות √T (√N)",
+                th_num: "#", th_n: "n", th_f: "f (Hz)", th_L: "L (m)", th_invL: "1/L", th_T: "T (N)", th_sqrtT: "√T",
 
-<script>
-/* ===================== TRANSLATIONS ===================== */
-const T_ = {
-  ar:{ brand:'د. فادي سكران', labSubtitle:'المختبر الفيزيائي التفاعلي', simTitle:'الموجات الموقوفة على وتر', langName:'العربية',
-    descTitle:'الوصف', descBody:'وتر مثبّت من طرفيه يهتزّ. اضبط التردد لتكوين موجة موقوفة بعددٍ محدّد من البطون (أنصاف أطوال موجيّة)، وقِس تردد كلّ توافقيّة.',
-    objTitle:'الهدف', objBody:'اكتشاف أنّ تردد التوافقيّة f يتناسب طرديًّا مع رقمها n، واستخراج سرعة الموجة من ميل الخطّ ومقارنتها بالقيمة النظريّة.',
-    insTitle:'التعليمات',
-    ins:['اضبط طول الوتر L وقوة الشدّ T والكثافة μ بالأزرار + و −.','اضبط التردد f بالأزرار أسفل الرسم حتى تكبر السعة وتظهر موجة موقوفة واضحة.','عند ظهور الموجة الموقوفة اضغط «سجّل القياس» — تظهر النقطة في الرسم تلقائيًّا.','كرّر حتى n = 8 كحدٍّ أقصى.','اضغط «أضف خط الاتجاه» ثمّ قارن السرعة المقاسة بالنظريّة.'],
-    theoryTitle:'النظرية', theoryIntro:'على وترٍ طوله L مثبّت من طرفيه تتكوّن موجاتٌ موقوفة عند ترددات معيّنة (التوافقيّات):',
-    theoryAfter:'بما أنّ f يتناسب مع n، فإنّ ميل الخطّ يساوي v/2L، ومنه نحسب سرعة الموجة v = 2L·m ونقارنها بالقيمة النظريّة √(T/μ).',
-    theoryNote:'ملاحظة: سرعة تأرجح الوتر في الرسم توضيحيّة؛ المهمّ هو شكل الموجة الموقوفة وعدد العُقد.',
-    controlsTitle:'المعطيات', lengthLabel:'الطول L (m)', tensionLabel:'قوة الشدّ T (N)', densityLabel:'الكثافة μ',
-    freqLabel:'التردد f', speedLabel:'v = √(T/μ)', resetBtn:'إعادة ضبط', noiseLabel:'خطأ القياس (3–5%)', recordBtn:'سجّل القياس',
-    standing:n=>'موجة موقوفة!  n = '+n, tuneHint:'اضبط التردد لتكوين موجة موقوفة', dupNote:'هذه التوافقيّة مسجّلة',
-    rdHarm:'التوافقيّة n', rdFreq:'التردد f', rdWave:'الطول الموجي λ',
-    tableTitle:'القياسات', clearAll:'محو الكل', exportCSV:'تصدير CSV', emptyTable:'لا قياسات بعد',
-    graphTitle:'النتائج: f بدلالة n', xAxis:'رقم التوافقيّة n', yAxis:'التردد f (Hz)',
-    addTrend:'أضف خط الاتجاه', removeTrend:'أزل خط الاتجاه',
-    compTitle:'حساب سرعة الموجة', vSlope:'v = 2L·m (الميل)', vTheo:'v = √(T/μ) (نظريّ)', diffLabel:'نسبة الفرق', compHint:'سجّل قياسين على الأقل ثمّ أضف خط الاتجاه',
-    backConfirm:'العودة ستمحو القياسات الحالية. متابعة؟', paramConfirm:'تغيير المعطيات سيمحو القياسات. متابعة؟', clearConfirm:'محو جميع القياسات؟',
-    csvN:'التوافقية_n', csvF:'التردد_Hz' },
-  he:{ brand:'ד״ר פאדי סקראן', labSubtitle:'המעבדה הפיזיקלית האינטראקטיבית', simTitle:'גלים עומדים במיתר', langName:'עברית',
-    descTitle:'תיאור', descBody:'מיתר המקובע בשני קצותיו רוטט. כווננו את התדירות ליצירת גל עומד עם מספר בטנים מסוים (חצאי אורכי גל), ומדדו את תדירות כל הרמוניה.',
-    objTitle:'מטרה', objBody:'לגלות שתדירות ההרמוניה f פרופורציונית למספרה n, ולחלץ את מהירות הגל משיפוע הקו ולהשוותה לערך התיאורטי.',
-    insTitle:'הוראות',
-    ins:['כווננו את אורך המיתר L, כוח המתיחה T והצפיפות μ בעזרת כפתורי + ו−.','כווננו את התדירות f בכפתורים שמתחת לאיור עד שהמשרעת גדלה ונוצר גל עומד ברור.','כשהגל העומד מופיע לחצו «תעד מדידה» — הנקודה מופיעה בגרף אוטומטית.','חזרו עד n = 8 לכל היותר.','לחצו «הוסף קו מגמה» והשוו את המהירות הנמדדת לתיאורטית.'],
-    theoryTitle:'תיאוריה', theoryIntro:'על מיתר באורך L המקובע בשני קצותיו נוצרים גלים עומדים בתדירויות מסוימות (ההרמוניות):',
-    theoryAfter:'מאחר ש‑f פרופורציונית ל‑n, שיפוע הקו שווה ל‑v/2L, וממנו מחשבים את מהירות הגל v = 2L·m ומשווים לערך התיאורטי √(T/μ).',
-    theoryNote:'הערה: מהירות התנודה של המיתר באיור היא להמחשה; מה שחשוב הוא צורת הגל העומד ומספר הצמתים.',
-    controlsTitle:'נתונים', lengthLabel:'אורך L (m)', tensionLabel:'כוח המתיחה T (N)', densityLabel:'צפיפות μ',
-    freqLabel:'תדירות f', speedLabel:'v = √(T/μ)', resetBtn:'איפוס', noiseLabel:'שגיאת מדידה (3–5%)', recordBtn:'תעד מדידה',
-    standing:n=>'גל עומד!  n = '+n, tuneHint:'כווננו את התדירות ליצירת גל עומד', dupNote:'הרמוניה זו כבר תועדה',
-    rdHarm:'הרמוניה n', rdFreq:'תדירות f', rdWave:'אורך גל λ',
-    tableTitle:'מדידות', clearAll:'נקה הכל', exportCSV:'ייצוא CSV', emptyTable:'אין מדידות עדיין',
-    graphTitle:'תוצאות: f כתלות ב‑n', xAxis:'מספר ההרמוניה n', yAxis:'תדירות f (Hz)',
-    addTrend:'הוסף קו מגמה', removeTrend:'הסר קו מגמה',
-    compTitle:'חישוב מהירות הגל', vSlope:'v = 2L·m (שיפוע)', vTheo:'v = √(T/μ) (תיאורטי)', diffLabel:'אחוז הפרש', compHint:'תעדו לפחות שתי מדידות והוסיפו קו מגמה',
-    backConfirm:'חזרה תמחק את המדידות הנוכחיות. להמשיך?', paramConfirm:'שינוי הנתונים ימחק את המדידות. להמשיך?', clearConfirm:'למחוק את כל המדידות?',
-    csvN:'הרמוניה_n', csvF:'תדירות_Hz' },
-  en:{ brand:'Dr. Fadi Sakran', labSubtitle:'Interactive Physics Laboratory', simTitle:'Standing Waves on a String', langName:'English',
-    descTitle:'Description', descBody:'A string fixed at both ends vibrates. Tune the frequency to form a standing wave with a given number of antinodes (half-wavelengths), and measure each harmonic frequency.',
-    objTitle:'Objective', objBody:'Discover that the harmonic frequency f is proportional to its number n, then extract the wave speed from the slope and compare it to theory.',
-    insTitle:'Instructions',
-    ins:['Set the string length L, tension T and density μ with the + and − buttons.','Tune the frequency f with the buttons below the figure until the amplitude grows into a clear standing wave.','When the standing wave appears, press “Record measurement” — the point appears on the graph automatically.','Repeat up to n = 8 maximum.','Press “Add trend line”, then compare the measured speed to theory.'],
-    theoryTitle:'Theory', theoryIntro:'On a string of length L fixed at both ends, standing waves form at certain frequencies (the harmonics):',
-    theoryAfter:'Since f is proportional to n, the slope equals v/2L, from which the wave speed is v = 2L·m, compared with the theoretical value √(T/μ).',
-    theoryNote:'Note: the swing speed of the string in the figure is illustrative; what matters is the shape of the standing wave and the number of nodes.',
-    controlsTitle:'Parameters', lengthLabel:'Length L (m)', tensionLabel:'Tension T (N)', densityLabel:'Density μ',
-    freqLabel:'Frequency f', speedLabel:'v = √(T/μ)', resetBtn:'Reset', noiseLabel:'Measurement error (3–5%)', recordBtn:'Record measurement',
-    standing:n=>'Standing wave!  n = '+n, tuneHint:'Tune the frequency to form a standing wave', dupNote:'This harmonic is already recorded',
-    rdHarm:'Harmonic n', rdFreq:'Frequency f', rdWave:'Wavelength λ',
-    tableTitle:'Measurements', clearAll:'Clear all', exportCSV:'Export CSV', emptyTable:'No measurements yet',
-    graphTitle:'Results: f vs n', xAxis:'Harmonic number n', yAxis:'Frequency f (Hz)',
-    addTrend:'Add trend line', removeTrend:'Remove trend line',
-    compTitle:'Wave speed calculation', vSlope:'v = 2L·m (slope)', vTheo:'v = √(T/μ) (theory)', diffLabel:'Difference', compHint:'Record at least two measurements and add a trend line',
-    backConfirm:'Going back will clear current measurements. Continue?', paramConfirm:'Changing parameters will clear measurements. Continue?', clearConfirm:'Clear all measurements?',
-    csvN:'harmonic_n', csvF:'frequency_Hz' }
-};
+                warn_change_title: "שינוי נתוני יסוד", warn_change_msg: "שינוי משתנה זה ימחק את המדידות הנוכחיות כי הן מתאימות לתנאים אחרים. לאשר?",
+                warn_lang_title: "שינוי שפה", warn_lang_msg: "חזרה לדף השפות תמחק את כל המדידות. האם אתה בטוח?",
+                btn_cancel: "ביטול", btn_confirm: "אישור"
+            },
+            en: {
+                title_main: "Standing Waves on a String Simulation",
+                title_sub: "Dr. Fadi Sakran - Interactive Physics Lab",
+                intro_desc_title: "📖 Description: ", intro_desc: "Study the relation between standing wave frequency and harmonics, length, and tension.",
+                intro_goal_title: "🎯 Goal: ", intro_goal: "Determine wave speed or linear density experimentally and compare with theory.",
+                intro_inst_title: "📋 Instructions: ", intro_inst: "Select experiment type, adjust variables to find resonance (max amplitude), and record.",
+                theory_btn: "Theoretical Background & Equations",
+                theory_text1: "Harmonic frequency $n$, wave speed $v$, and wavelength $\\lambda$:",
+                theory_text2: "Hint: Plotting frequency vs variables (like $n$, $1/L$, or $\\sqrt{T}$) yields a straight line whose slope gives the constants.",
+                chart_title: "Graph (Linearization)", btn_trendline: "Add Trend Line", remove_trendline: "Remove Trend Line",
+                
+                opt_fn: "Exp 1: Frequency f vs Harmonic n",
+                opt_fl: "Exp 2: Frequency f vs Length L",
+                opt_ft: "Exp 3: Frequency f vs Tension T",
+                lbl_target_n: "Target Harmonic for Measurement (n):",
+                
+                res_speed: "Results Analysis (Wave Speed)", res_density: "Results Analysis (Linear Density)",
+                speed_exp_label: "Experimental Value (Slope):", speed_th_label: "Theoretical Value:", speed_diff_label: "Percentage Error:",
+                
+                status_ready: "Ready to start experiment", status_near: "Near resonance for harmonic", status_res: "Resonance! Ready to record", 
+                status_recorded: "Measurement recorded", status_wrong_n: "Warning: Resonance is at a different harmonic than targeted!",
+                hint_near: "Near",
+                
+                lbl_f: "Frequency f", hint_hold: "Hold to change rapidly",
+                lbl_read_n: "Harmonic (n)", lbl_read_f: "Frequency (Hz)", lbl_read_l: "Wavelength (m)",
+                lbl_L: "String Length L", lbl_T: "Tension T", lbl_mu: "Linear Density μ", lbl_error: "Measurement Error (3-5%)",
+                btn_record: "Record Measurement", btn_reset: "Reset Parameters", table_title: "Measurements Table",
+                btn_clear_data: "Clear All", btn_export: "Export CSV",
+                
+                axis_n: "Harmonic Number (n)", axis_f: "Frequency f (Hz)", axis_inv_L: "Inverse Length 1/L (1/m)", axis_sqrt_T: "Root Tension √T (√N)",
+                th_num: "#", th_n: "n", th_f: "f (Hz)", th_L: "L (m)", th_invL: "1/L", th_T: "T (N)", th_sqrtT: "√T",
 
-/* ===================== STATE ===================== */
-const NMAX=8;
-const S={ lang:'ar', noise:false, trend:false, L:1.0, T:40, mu:0.01, f:20, fmax:280,
-          meas:[], phase:0, lastT:0, prev:{L:1.0,T:40,mu:0.01}, _raf:false };
-const $=id=>document.getElementById(id);
-function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-const STEP={L:0.05,T:1,mu:0.001}, RANGE={L:[0.5,2],T:[10,100],mu:[0.002,0.02]};
+                warn_change_title: "Changing Base Parameters", warn_change_msg: "Changing this parameter clears current measurements. Proceed?",
+                warn_lang_title: "Change Language", warn_lang_msg: "Returning to language selection will clear all data. Are you sure?",
+                btn_cancel: "Cancel", btn_confirm: "Confirm"
+            }
+        };
 
-/* ===================== PHYSICS ===================== */
-function speed(){ return Math.sqrt(S.T/S.mu); }
-function f1(){ return speed()/(2*S.L); }
-const RES_W=0.06, AT_RES=0.04;
-function harmonicInfo(){
-  const v=speed(), f0=v/(2*S.L), nFloat=S.f/f0, n=Math.round(nFloat);
-  if(n<1||n>NMAX) return {n:0,fn:0,detune:1,amp:0,lambda:0,v,f0};
-  const detune=Math.abs(nFloat-n);
-  return { n, fn:n*f0, detune, amp:1/(1+Math.pow(detune/RES_W,2)), lambda:2*S.L/n, v, f0 };
-}
+        // State Variables
+        let lang = 'ar';
+        let state = {
+            mode: 'fn', // 'fn', 'fl', 'ft'
+            target_n: 2,
+            L: 1.0, stepL: 0.05, minL: 0.5, maxL: 2.0,
+            T: 50, stepT: 1, minT: 10, maxT: 100,
+            mu: 0.010, stepMu: 0.001, minMu: 0.002, maxMu: 0.020,
+            f: 10.0,
+            data: [], // Dynamic content based on mode
+            showTrendline: false,
+            animTime: 0
+        };
+        
+        let physics = {
+            v: 0, f_max: 0, current_n: null, resonance_factor: 0, theoretical_fn: []
+        };
 
-/* ===================== ENTER / BACK ===================== */
-function enter(lang){
-  S.lang=lang; $('landing').classList.add('hidden'); $('app').classList.remove('hidden');
-  applyTranslations(); renderMath(); updateFreqRange(); refreshAll();
-  if(!S._raf){ S._raf=true; S.lastT=performance.now(); requestAnimationFrame(loop); }
-}
-function goBack(){ if(S.meas.length>0 && !confirm(T_[S.lang].backConfirm)) return; S.meas=[]; S.trend=false; $('app').classList.add('hidden'); $('landing').classList.remove('hidden'); }
+        let modalAction = null;
+        let holdInterval = null;
+        let holdTimeout = null;
 
-/* ===================== TRANSLATIONS ===================== */
-function applyTranslations(){
-  const t=T_[S.lang];
-  document.documentElement.lang=S.lang; document.documentElement.dir=(S.lang==='en')?'ltr':'rtl'; document.body.className='lang-'+S.lang;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(typeof t[k]==='string') el.textContent=t[k]; });
-  $('brand').textContent=t.brand; $('labSubtitle').textContent=t.labSubtitle; $('simTitle').textContent=t.simTitle; $('backLabel').textContent=t.langName;
-  $('trendBtn').textContent=S.trend?t.removeTrend:t.addTrend;
-  const ol=$('insList'); ol.innerHTML=''; t.ins.forEach(s=>{const li=document.createElement('li'); li.textContent=s; ol.appendChild(li);});
-  if(!$('app').classList.contains('hidden')) drawGraph();
-}
-function renderMath(){ if(!window.katex){ setTimeout(renderMath,150); return; }
-  katex.render('f_n = \\dfrac{n}{2L}\\sqrt{\\dfrac{T}{\\mu}}',$('eq1'),{throwOnError:false});
-  katex.render('v=\\sqrt{\\dfrac{T}{\\mu}}\\qquad \\lambda_n=\\dfrac{2L}{n}',$('eq2'),{throwOnError:false});
-  katex.render('f_n=\\dfrac{v}{2L}\\,n \\;\\Rightarrow\\; v=2L\\cdot m',$('eq3'),{throwOnError:false}); }
+        function initApp(selectedLang) {
+            lang = selectedLang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
+            
+            document.getElementById('lang-screen').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('lang-screen').style.display = 'none';
+                document.getElementById('app-screen').style.display = 'block';
+                applyTranslations();
+                buildTableHeaders();
+                renderMath();
+                updatePhysics();
+                updateUI();
+                initCanvas();
+                drawChart();
+            }, 500);
+        }
 
-/* ===================== CONTROLS ===================== */
-function updateFreqRange(){ S.fmax=Math.max(20,Math.round(8.49*f1())); $('fMaxLbl').textContent=S.fmax; if(S.f>S.fmax){S.f=S.fmax;} }
-function stepParam(id,dir){
-  let v=+(S[id]+dir*STEP[id]).toFixed(3);
-  v=Math.min(RANGE[id][1],Math.max(RANGE[id][0],v));
-  if(v===S[id]) return;
-  if(S.meas.length>0){ if(!confirm(T_[S.lang].paramConfirm)) return; S.meas=[]; S.trend=false; }
-  S[id]=v; S.prev[id]=v; updateFreqRange(); refreshAll();
-}
-function stepFreq(d){ S.f=Math.min(S.fmax,Math.max(1,+(S.f+d).toFixed(2))); refreshReadouts(); }
-$('noise').addEventListener('change',e=>{ S.noise=e.target.checked; });
-function resetAll(){ S.L=1.0;S.T=40;S.mu=0.01;S.f=20;S.meas=[];S.trend=false;S.noise=false;S.prev={L:1.0,T:40,mu:0.01}; $('noise').checked=false; updateFreqRange(); refreshAll(); }
+        function applyTranslations() {
+            const t = translations[lang];
+            for (let key in t) {
+                const el = document.getElementById(key);
+                if (el) el.innerText = t[key];
+            }
+            document.getElementById('btn_trendline').innerText = state.showTrendline ? t.remove_trendline : t.btn_trendline;
+            document.getElementById('modal_cancel').innerText = t.btn_cancel;
+            document.getElementById('modal_confirm').innerText = t.btn_confirm;
+            
+            // Re-apply mode specifics
+            const selector = document.getElementById('mode_selector');
+            selector.value = state.mode;
+            updateModeUI();
+        }
 
-/* ===================== READOUTS ===================== */
-function refreshReadouts(){
-  const t=T_[S.lang];
-  $('LVal').textContent=S.L.toFixed(2); $('TVal').textContent=S.T.toFixed(0); $('muVal').textContent=S.mu.toFixed(3);
-  $('fBig').textContent=S.f.toFixed(2)+' Hz'; $('vVal').textContent=speed().toFixed(1);
-  const h=harmonicInfo(), atRes=(h.n>=1&&h.detune<AT_RES);
-  $('rdHarmV').textContent=(h.n>=1)?h.n:'—'; $('rdFreqV').textContent=S.f.toFixed(1); $('rdWaveV').textContent=(h.n>=1)?h.lambda.toFixed(3):'—';
-  const sb=$('statusBar');
-  if(atRes){ sb.textContent=t.standing(h.n); sb.style.background='#dcfce7'; sb.style.color=cssv('--green'); }
-  else { sb.textContent=t.tuneHint; sb.style.background='#f1f5f9'; sb.style.color=cssv('--muted'); }
-  const rb=$('recordBtn'); rb.style.opacity=atRes?'1':'0.5'; rb.style.cursor=atRes?'pointer':'not-allowed';
-}
+        function renderMath() {
+            katex.render("f_n = \\frac{n}{2L} \\sqrt{\\frac{T}{\\mu}}", document.getElementById('eq_f'), {throwOnError: false});
+            katex.render("v = \\sqrt{\\frac{T}{\\mu}}", document.getElementById('eq_v'), {throwOnError: false});
+            katex.render("\\lambda_n = \\frac{2L}{n}", document.getElementById('eq_lambda'), {throwOnError: false});
+        }
 
-/* ===================== RECORD / TABLE ===================== */
-function record(){
-  const h=harmonicInfo(); if(!(h.n>=1&&h.n<=NMAX&&h.detune<AT_RES)) return;
-  if(S.meas.some(m=>m.n===h.n)){ flashNote(T_[S.lang].dupNote); return; }
-  let fRec=h.fn; if(S.noise){ const err=0.03+Math.random()*0.02, sign=Math.random()<0.5?-1:1; fRec=h.fn*(1+sign*err); }
-  S.meas.push({n:h.n,f:fRec}); S.meas.sort((a,b)=>a.n-b.n); refreshAll();
-}
-function flashNote(m){ const el=$('recNote'); el.textContent=m; setTimeout(()=>{ if(el.textContent===m) el.textContent=''; },1800); }
-function delRow(i){ S.meas.splice(i,1); refreshAll(); }
-function clearAll(){ if(!S.meas.length) return; if(!confirm(T_[S.lang].clearConfirm)) return; S.meas=[]; S.trend=false; refreshAll(); }
-function renderTable(){
-  const tb=$('tbody'); tb.innerHTML=''; $('emptyMsg').textContent=S.meas.length?'':T_[S.lang].emptyTable; $('emptyMsg').style.display=S.meas.length?'none':'block';
-  S.meas.forEach((m,i)=>{ const tr=document.createElement('tr');
-    tr.innerHTML='<td class="num">'+(i+1)+'</td><td class="num">'+m.n+'</td><td class="num">'+m.f.toFixed(1)+'</td><td><button onclick="delRow('+i+')" style="color:var(--red);font-weight:700">✕</button></td>';
-    tb.appendChild(tr); });
-}
+        function toggleTheory() {
+            const box = document.getElementById('theory_box');
+            const icon = document.getElementById('theory_icon');
+            if (box.style.display === 'block') {
+                box.style.display = 'none'; icon.innerText = '▼';
+            } else {
+                box.style.display = 'block'; icon.innerText = '▲';
+            }
+        }
 
-/* ===================== FIT ===================== */
-function fitOrigin(){ if(S.meas.length<2) return null;
-  let sxy=0,sxx=0; S.meas.forEach(p=>{sxy+=p.n*p.f; sxx+=p.n*p.n;}); if(sxx===0) return null;
-  const m=sxy/sxx, my=S.meas.reduce((s,p)=>s+p.f,0)/S.meas.length; let sr=0,st=0;
-  S.meas.forEach(p=>{ sr+=Math.pow(p.f-m*p.n,2); st+=Math.pow(p.f-my,2); });
-  return { m, r2: st===0?1:1-sr/st }; }
+        function changeExperimentMode() {
+            const newMode = document.getElementById('mode_selector').value;
+            if (state.data.length > 0 && newMode !== state.mode) {
+                showModal(translations[lang].warn_change_title, translations[lang].warn_change_msg, () => {
+                    executeModeChange(newMode);
+                });
+                document.getElementById('mode_selector').value = state.mode; // revert until confirmed
+            } else {
+                executeModeChange(newMode);
+            }
+        }
 
-/* ===================== GRAPH (hand-drawn canvas) ===================== */
-function niceMax(v){ if(v<=0) return 10; const p=Math.pow(10,Math.floor(Math.log10(v))); const r=v/p; let f; if(r<=1)f=1; else if(r<=2)f=2; else if(r<=5)f=5; else f=10; return f*p; }
-function drawGraph(){
-  const cv=$('scatter'); if(!cv||!cv.clientWidth) return;
-  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, hpx=240;
-  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(hpx*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(hpx*dpr); }
-  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,hpx);
-  const t=T_[S.lang], padL=46,padR=14,padT=24,padB=42, X0=padL,X1=w-padR,Y0=hpx-padB,Y1=padT, nMax=8.5;
-  const maxN = S.meas.length?Math.max.apply(null,S.meas.map(p=>p.n)):1;
-  const fit=S.trend?fitOrigin():null;
-  let maxF=0; S.meas.forEach(p=>{ if(p.f>maxF)maxF=p.f; });
-  if(fit) maxF=Math.max(maxF, fit.m*Math.min(nMax,maxN+0.6));
-  const yMax=niceMax(maxF>0?maxF*1.12:10);
-  const MX=n=>X0+(n/nMax)*(X1-X0), MY=f=>Y0-(f/yMax)*(Y0-Y1);
-  // grid
-  ctx.strokeStyle='#eef2f7'; ctx.lineWidth=1;
-  for(let n=1;n<=8;n++){ ctx.beginPath(); ctx.moveTo(MX(n),Y0); ctx.lineTo(MX(n),Y1); ctx.stroke(); }
-  const yt=5; for(let i=0;i<=yt;i++){ const yy=Y0-(Y0-Y1)*i/yt; ctx.beginPath(); ctx.moveTo(X0,yy); ctx.lineTo(X1,yy); ctx.stroke(); }
-  // axes
-  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(X0,Y1); ctx.lineTo(X0,Y0); ctx.lineTo(X1,Y0); ctx.stroke();
-  // tick labels
-  ctx.fillStyle='#64748b'; ctx.font='11px sans-serif'; ctx.direction='ltr';
-  ctx.textAlign='center'; ctx.textBaseline='top';
-  for(let n=1;n<=8;n++) ctx.fillText(String(n),MX(n),Y0+6);
-  ctx.textAlign='right'; ctx.textBaseline='middle';
-  for(let i=0;i<=yt;i++){ const yy=Y0-(Y0-Y1)*i/yt; ctx.fillText((yMax*i/yt).toFixed(0),X0-6,yy); }
-  // trend line
-  if(fit){ const xEnd=Math.min(nMax+0.6,nMax+0.6); ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.2;
-    ctx.beginPath(); ctx.moveTo(MX(0),MY(0)); ctx.lineTo(MX(Math.min(8.5,maxN+0.6)),MY(fit.m*Math.min(8.5,maxN+0.6))); ctx.stroke();
-    $('fitInfo').textContent='f = '+fit.m.toFixed(2)+' · n   |   R² = '+fit.r2.toFixed(4);
-  } else { $('fitInfo').textContent=''; }
-  // points
-  S.meas.forEach(p=>{ const px=MX(p.n),py=MY(p.f); ctx.beginPath(); ctx.arc(px,py,5.5,0,Math.PI*2); ctx.fillStyle='#16a34a'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke(); });
-  // titles
-  ctx.fillStyle='#1e293b'; ctx.font='12px sans-serif'; ctx.direction=(S.lang==='en')?'ltr':'rtl';
-  ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillText(t.xAxis,(X0+X1)/2,hpx-9);
-  ctx.textAlign=(S.lang==='en')?'left':'right'; ctx.textBaseline='top'; ctx.fillText(t.yAxis,(S.lang==='en')?X0:X1,5);
-  // empty hint
-  if(S.meas.length===0){ ctx.fillStyle='#94a3b8'; ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.direction=(S.lang==='en')?'ltr':'rtl'; ctx.fillText(t.emptyTable,(X0+X1)/2,(Y0+Y1)/2); }
-}
-function toggleTrend(){
-  if(S.meas.length<2 && !S.trend){ const el=$('fitInfo'); el.style.color=cssv('--muted'); el.textContent=T_[S.lang].compHint; setTimeout(()=>{el.style.color=cssv('--red'); el.textContent='';},1800); return; }
-  S.trend=!S.trend; $('trendBtn').textContent=S.trend?T_[S.lang].removeTrend:T_[S.lang].addTrend; drawGraph(); refreshComparison();
-}
+        function executeModeChange(newMode) {
+            state.mode = newMode;
+            document.getElementById('mode_selector').value = newMode;
+            state.showTrendline = false;
+            clearData();
+            updateModeUI();
+            updatePhysics();
+            updateUI();
+            buildTableHeaders();
+        }
 
-/* ===================== COMPARISON ===================== */
-function refreshComparison(){
-  const fit=S.trend?fitOrigin():null;
-  if(!fit){ $('compBox').classList.add('hidden'); $('compHint').style.display='block'; $('compHint').textContent=T_[S.lang].compHint; return; }
-  $('compHint').style.display='none'; $('compBox').classList.remove('hidden');
-  const vS=2*S.L*fit.m, vT=speed(), mx=Math.max(vS,vT);
-  $('vSlopeV').textContent=vS.toFixed(1)+' m/s'; $('vTheoV').textContent=vT.toFixed(1)+' m/s';
-  $('vSlopeBar').style.width=(vS/mx*100).toFixed(1)+'%'; $('vTheoBar').style.width=(vT/mx*100).toFixed(1)+'%';
-  $('diffV').textContent=(Math.abs(vS-vT)/vT*100).toFixed(1)+' %';
-}
+        function updateModeUI() {
+            const t = translations[lang];
+            const targetContainer = document.getElementById('target_n_container');
+            const resTitle = document.getElementById('speed_title');
+            
+            if (state.mode === 'fn') {
+                targetContainer.style.display = 'none';
+                resTitle.innerText = t.res_speed;
+                document.getElementById('unit_exp').innerText = "m/s";
+                document.getElementById('unit_th').innerText = "m/s";
+            } else if (state.mode === 'fl') {
+                targetContainer.style.display = 'flex';
+                targetContainer.style.alignItems = 'center';
+                targetContainer.style.justifyContent = 'space-between';
+                resTitle.innerText = t.res_speed;
+                document.getElementById('unit_exp').innerText = "m/s";
+                document.getElementById('unit_th').innerText = "m/s";
+            } else if (state.mode === 'ft') {
+                targetContainer.style.display = 'flex';
+                targetContainer.style.alignItems = 'center';
+                targetContainer.style.justifyContent = 'space-between';
+                resTitle.innerText = t.res_density;
+                document.getElementById('unit_exp').innerText = "kg/m";
+                document.getElementById('unit_th').innerText = "kg/m";
+            }
+            document.getElementById('btn_trendline').innerText = t.btn_trendline;
+            document.getElementById('val_target_n').innerText = state.target_n;
+        }
 
-/* ===================== REFRESH ===================== */
-function refreshAll(){ if(S.meas.length<2) S.trend=false; refreshReadouts(); renderTable(); drawGraph(); refreshComparison(); $('trendBtn').textContent=S.trend?T_[S.lang].removeTrend:T_[S.lang].addTrend; }
+        function buildTableHeaders() {
+            const t = translations[lang];
+            const tr = document.getElementById('table_head');
+            tr.innerHTML = `<th>${t.th_num}</th>`;
+            
+            if (state.mode === 'fn') {
+                tr.innerHTML += `<th>${t.th_n}</th><th>${t.th_f}</th>`;
+            } else if (state.mode === 'fl') {
+                tr.innerHTML += `<th>${t.th_L}</th><th>${t.th_invL}</th><th>${t.th_f}</th>`;
+            } else if (state.mode === 'ft') {
+                tr.innerHTML += `<th>${t.th_T}</th><th>${t.th_sqrtT}</th><th>${t.th_f}</th>`;
+            }
+            tr.innerHTML += `<th>✕</th>`;
+        }
 
-/* ===================== STRING ANIMATION ===================== */
-function loop(now){ const dt=Math.min(0.05,(now-S.lastT)/1000); S.lastT=now; S.phase+=2*Math.PI*0.8*dt; drawString(); requestAnimationFrame(loop); }
-function drawString(){
-  const cv=$('stringCanvas'); if(!cv||!cv.clientWidth) return;
-  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, hpx=330;
-  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(hpx*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(hpx*dpr); }
-  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,hpx);
-  const marginX=30, midY=hpx/2, x0=marginX, x1=w-marginX, span=x1-x0, h=harmonicInfo(), near=h.n>=1, maxAmp=midY-34, osc=Math.cos(S.phase);
-  ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,midY); ctx.lineTo(x1,midY); ctx.stroke();
-  ctx.fillStyle='#94a3b8'; ctx.fillRect(x0-6,midY-38,6,76); ctx.fillRect(x1,midY-38,6,76);
-  if(near){
-    const n=h.n, A=Math.max(maxAmp*h.amp,8), resonant=h.detune<AT_RES;
-    if(h.amp>0.25){ for(let k=0;k<n;k++){ const xa=x0+span*(k/n), xb=x0+span*((k+1)/n); ctx.fillStyle=(k%2===0)?'rgba(37,99,235,0.07)':'rgba(220,38,38,0.06)'; ctx.fillRect(xa,midY-A-6,xb-xa,2*A+12); } }
-    ctx.strokeStyle='rgba(37,99,235,0.28)'; ctx.lineWidth=1; ctx.setLineDash([5,4]);
-    for(const s of [1,-1]){ ctx.beginPath(); for(let i=0;i<=span;i++){ const xf=i/span, y=midY-s*A*Math.sin(n*Math.PI*xf); i?ctx.lineTo(x0+i,y):ctx.moveTo(x0+i,y); } ctx.stroke(); }
-    ctx.setLineDash([]);
-    ctx.strokeStyle='#2563eb'; ctx.lineWidth=3.5; ctx.beginPath();
-    for(let i=0;i<=span;i++){ const xf=i/span, y=midY-A*Math.sin(n*Math.PI*xf)*osc; i?ctx.lineTo(x0+i,y):ctx.moveTo(x0+i,y); } ctx.stroke();
-    if(resonant){
-      ctx.fillStyle='#dc2626'; for(let k=0;k<=n;k++){ const xn=x0+span*(k/n); ctx.beginPath(); ctx.arc(xn,midY,4.5,0,Math.PI*2); ctx.fill(); }
-      ctx.fillStyle='#16a34a'; for(let k=0;k<n;k++){ const xf=(k+0.5)/n, xa=x0+span*xf, y=midY-A*Math.sin(n*Math.PI*xf)*osc; ctx.beginPath(); ctx.arc(xa,y,4,0,Math.PI*2); ctx.fill(); }
-    }
-  } else { const A=6; ctx.strokeStyle='#94a3b8'; ctx.lineWidth=2.5; ctx.beginPath(); for(let i=0;i<=span;i++){ const xf=i/span, y=midY-A*Math.sin(Math.PI*xf)*osc; i?ctx.lineTo(x0+i,y):ctx.moveTo(x0+i,y); } ctx.stroke(); }
-}
+        function updatePhysics() {
+            physics.v = Math.sqrt(state.T / state.mu);
+            physics.theoretical_fn = [];
+            for (let i = 1; i <= 8; i++) {
+                physics.theoretical_fn[i] = (i / (2 * state.L)) * physics.v;
+            }
+            
+            // Update f_max dynamically based on current configuration
+            physics.f_max = Math.ceil(8.49 * physics.theoretical_fn[1]);
+            
+            // Constrain f
+            if (state.f > physics.f_max) state.f = physics.f_max;
+            if (state.f < 0.1) state.f = 0.1;
 
-/* ===================== CSV ===================== */
-function exportCSV(){
-  if(!S.meas.length) return; const t=T_[S.lang], BOM='\uFEFF';
-  const rows=S.meas.map(m=>m.n+','+m.f.toFixed(2));
-  const csv=BOM+[t.csvN+','+t.csvF,...rows].join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}), a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download='standing-waves-measurements.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-}
+            checkResonance();
+        }
 
-/* ===================== HOLD-TO-REPEAT on frequency buttons ===================== */
-function attachRepeat(btn){
-  const step=parseFloat(btn.getAttribute('data-step')); let to=null,iv=null;
-  const start=e=>{ e.preventDefault(); stepFreq(step); to=setTimeout(()=>{ iv=setInterval(()=>stepFreq(step),55); },330); };
-  const stop=()=>{ clearTimeout(to); clearInterval(iv); to=iv=null; };
-  btn.addEventListener('pointerdown',start); btn.addEventListener('pointerup',stop);
-  btn.addEventListener('pointerleave',stop); btn.addEventListener('pointercancel',stop);
-}
-document.querySelectorAll('.freqbtn').forEach(attachRepeat);
-window.addEventListener('resize',()=>{ drawString(); drawGraph(); });
-</script>
+        function checkResonance() {
+            physics.current_n = null;
+            physics.resonance_factor = 0;
+            let nearest_n = 1;
+            let min_diff = Infinity;
+
+            for (let i = 1; i <= 8; i++) {
+                let diff = Math.abs(state.f - physics.theoretical_fn[i]);
+                if (diff < min_diff) {
+                    min_diff = diff;
+                    nearest_n = i;
+                }
+            }
+
+            const fn = physics.theoretical_fn[nearest_n];
+            // Lorentzian width
+            const width = fn * 0.05; 
+            const detuning = (state.f - fn) / width;
+            physics.resonance_factor = 1 / (1 + detuning * detuning);
+
+            const t = translations[lang];
+            const statusEl = document.getElementById('status_msg');
+            const statusBar = document.getElementById('status_bar');
+            const hintEl = document.getElementById('hint_msg');
+            const btnRecord = document.getElementById('btn_record');
+            const resBar = document.getElementById('res_bar');
+            
+            resBar.style.width = (physics.resonance_factor * 100) + '%';
+            
+            if (min_diff < fn * 0.15) {
+                hintEl.innerText = `${t.hint_near} n=${nearest_n} (~${fn.toFixed(1)}Hz)`;
+            } else {
+                hintEl.innerText = "";
+            }
+
+            if (physics.resonance_factor > 0.8) {
+                physics.current_n = nearest_n;
+                resBar.style.background = 'var(--success)';
+                
+                // Target checking logic
+                let isTargetMatch = (state.mode === 'fn') || (nearest_n === state.target_n);
+                
+                if (!isTargetMatch) {
+                    statusEl.innerText = t.status_wrong_n + ` (n=${nearest_n})`;
+                    statusBar.style.background = 'var(--warning)';
+                    btnRecord.disabled = true;
+                } else {
+                    // Check if already recorded based on mode
+                    let isRecorded = false;
+                    if (state.mode === 'fn') isRecorded = state.data.some(d => d.n === nearest_n);
+                    else if (state.mode === 'fl') isRecorded = state.data.some(d => d.L === state.L);
+                    else if (state.mode === 'ft') isRecorded = state.data.some(d => d.T === state.T);
+
+                    if (isRecorded) {
+                        statusEl.innerText = t.status_recorded;
+                        statusBar.style.background = 'var(--text-main)';
+                        statusEl.style.color = 'var(--warning-bg)';
+                        btnRecord.disabled = true;
+                    } else {
+                        statusEl.innerText = t.status_res;
+                        statusBar.style.background = 'var(--success)';
+                        statusEl.style.color = 'white';
+                        btnRecord.disabled = false;
+                    }
+                }
+            } else {
+                resBar.style.background = 'var(--text-muted)';
+                btnRecord.disabled = true;
+                statusBar.style.background = 'var(--text-main)';
+                statusEl.style.color = 'white';
+                
+                if (physics.resonance_factor > 0.2) {
+                    statusEl.innerText = t.status_near + ` (n=${nearest_n})`;
+                } else {
+                    statusEl.innerText = t.status_ready;
+                }
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('val_L').innerText = state.L.toFixed(2);
+            document.getElementById('val_T').innerText = state.T;
+            document.getElementById('val_mu').innerText = state.mu.toFixed(3);
+            document.getElementById('val_f').innerText = state.f.toFixed(1);
+            document.getElementById('val_target_n').innerText = state.target_n;
+
+            if (physics.current_n) {
+                document.getElementById('read_n').innerText = physics.current_n;
+                document.getElementById('read_f').innerText = state.f.toFixed(1);
+                document.getElementById('read_l').innerText = (2 * state.L / physics.current_n).toFixed(3);
+            } else {
+                document.getElementById('read_n').innerText = "-";
+                document.getElementById('read_f').innerText = "-";
+                document.getElementById('read_l').innerText = "-";
+            }
+        }
+
+        function showModal(title, msg, onConfirm) {
+            document.getElementById('modal_title').innerText = title;
+            document.getElementById('modal_msg').innerText = msg;
+            document.getElementById('modal-overlay').style.display = 'flex';
+            modalAction = onConfirm;
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+            modalAction = null;
+        }
+
+        document.getElementById('modal_confirm').addEventListener('click', () => {
+            if (modalAction) modalAction();
+            closeModal();
+        });
+
+        function handleParamChange(param, valStep, isHold = false) {
+            let pendingChange = () => {
+                if (param === 'target_n') {
+                    state.target_n = Math.min(8, Math.max(1, state.target_n + valStep));
+                    // Changing target clears data for mode 2/3
+                    if (!isHold && state.data.length > 0) clearData();
+                } else if (param === 'L') {
+                    state.L = Math.min(state.maxL, Math.max(state.minL, state.L + valStep * state.stepL));
+                } else if (param === 'T') {
+                    state.T = Math.min(state.maxT, Math.max(state.minT, state.T + valStep * state.stepT));
+                } else if (param === 'mu') {
+                    state.mu = Math.min(state.maxMu, Math.max(state.minMu, state.mu + valStep * state.stepMu));
+                    state.mu = Math.round(state.mu * 1000) / 1000;
+                } else if (param === 'f') {
+                    state.f = Math.min(physics.f_max, Math.max(0.1, state.f + valStep));
+                }
+                
+                updatePhysics();
+                updateUI();
+                if(!isHold) drawChart(); 
+            };
+
+            // Check what triggers data warning based on mode
+            let warningTriggered = false;
+            if (state.data.length > 0 && !isHold) {
+                if (state.mode === 'fn' && ['L', 'T', 'mu'].includes(param)) warningTriggered = true;
+                if (state.mode === 'fl' && ['T', 'mu'].includes(param)) warningTriggered = true;
+                if (state.mode === 'ft' && ['L', 'mu'].includes(param)) warningTriggered = true;
+            }
+
+            if (warningTriggered) {
+                showModal(translations[lang].warn_change_title, translations[lang].warn_change_msg, () => {
+                    clearData();
+                    pendingChange();
+                });
+            } else {
+                pendingChange();
+            }
+        }
+
+        document.querySelectorAll('.btn-ctrl').forEach(btn => {
+            const param = btn.dataset.param;
+            const val = parseFloat(btn.dataset.val);
+            
+            const startPress = (e) => {
+                e.preventDefault(); 
+                if (btn.disabled) return;
+                handleParamChange(param, val, false);
+                
+                if (param !== 'target_n') { // Don't hold-repeat target_n to avoid fast clearing
+                    holdTimeout = setTimeout(() => {
+                        holdInterval = setInterval(() => {
+                            handleParamChange(param, val, true);
+                        }, 50); 
+                    }, 400); 
+                }
+            };
+
+            const endPress = () => {
+                clearTimeout(holdTimeout);
+                clearInterval(holdInterval);
+            };
+
+            btn.addEventListener('pointerdown', startPress);
+            btn.addEventListener('pointerup', endPress);
+            btn.addEventListener('pointerleave', endPress);
+            btn.addEventListener('contextmenu', e => e.preventDefault());
+        });
+
+        function requestLangChange() {
+            if (state.data.length > 0) {
+                showModal(translations[lang].warn_lang_title, translations[lang].warn_lang_msg, () => {
+                    clearData();
+                    document.getElementById('app-screen').style.display = 'none';
+                    document.getElementById('lang-screen').style.display = 'flex';
+                    document.getElementById('lang-screen').style.opacity = 1;
+                });
+            } else {
+                document.getElementById('app-screen').style.display = 'none';
+                document.getElementById('lang-screen').style.display = 'flex';
+                document.getElementById('lang-screen').style.opacity = 1;
+            }
+        }
+
+        function requestReset() {
+            showModal(translations[lang].warn_change_title, "إعادة ضبط المعطيات / Reset Data?", () => {
+                state.L = 1.0; state.T = 50; state.mu = 0.010; state.f = 10.0; state.target_n = 2;
+                clearData();
+                updatePhysics();
+                updateUI();
+                updateModeUI();
+            });
+        }
+
+        function recordData() {
+            if (!physics.current_n) return;
+            
+            let f_record = state.f;
+            const useError = document.getElementById('error_toggle').checked;
+            
+            if (useError) {
+                const errorMag = 0.03 + Math.random() * 0.02;
+                const sign = Math.random() < 0.5 ? 1 : -1;
+                f_record = f_record * (1 + sign * errorMag);
+            }
+
+            // Save record based on mode
+            const record = {
+                id: Date.now(), // unique ID
+                n: physics.current_n,
+                f: parseFloat(f_record.toFixed(2)),
+                L: state.L,
+                T: state.T,
+                mu: state.mu
+            };
+
+            state.data.push(record);
+            
+            // Sort appropriately
+            if (state.mode === 'fn') state.data.sort((a, b) => a.n - b.n);
+            if (state.mode === 'fl') state.data.sort((a, b) => a.L - b.L); // or 1/L
+            if (state.mode === 'ft') state.data.sort((a, b) => a.T - b.T);
+            
+            updateTable();
+            drawChart();
+            checkResonance(); 
+        }
+
+        function updateTable() {
+            const tbody = document.querySelector('#data_table tbody');
+            tbody.innerHTML = '';
+            state.data.forEach((d, index) => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `<td>${index + 1}</td>`;
+                
+                if (state.mode === 'fn') {
+                    tr.innerHTML += `<td>${d.n}</td><td><span class="ltr-text">${d.f.toFixed(2)}</span></td>`;
+                } else if (state.mode === 'fl') {
+                    let invL = (1/d.L).toFixed(2);
+                    tr.innerHTML += `<td><span class="ltr-text">${d.L.toFixed(2)}</span></td><td><span class="ltr-text">${invL}</span></td><td><span class="ltr-text">${d.f.toFixed(2)}</span></td>`;
+                } else if (state.mode === 'ft') {
+                    let sqrtT = Math.sqrt(d.T).toFixed(2);
+                    tr.innerHTML += `<td>${d.T}</td><td><span class="ltr-text">${sqrtT}</span></td><td><span class="ltr-text">${d.f.toFixed(2)}</span></td>`;
+                }
+                
+                tr.innerHTML += `<td><button class="del-btn" onclick="deletePoint(${d.id})" title="Delete">✕</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deletePoint(id) {
+            state.data = state.data.filter(d => d.id !== id);
+            updateTable();
+            drawChart();
+            checkResonance();
+        }
+
+        function clearData() {
+            state.data = [];
+            updateTable();
+            drawChart();
+            checkResonance();
+        }
+
+        function exportCSV() {
+            if (state.data.length === 0) return;
+            const t = translations[lang];
+            let csv = '\uFEFF'; 
+            
+            if (state.mode === 'fn') {
+                csv += `n,${t.axis_f}\n`;
+                state.data.forEach(d => { csv += `${d.n},${d.f}\n`; });
+            } else if (state.mode === 'fl') {
+                csv += `L(m),1/L(1/m),${t.axis_f}\n`;
+                state.data.forEach(d => { csv += `${d.L},${1/d.L},${d.f}\n`; });
+            } else if (state.mode === 'ft') {
+                csv += `T(N),sqrt(T),${t.axis_f}\n`;
+                state.data.forEach(d => { csv += `${d.T},${Math.sqrt(d.T)},${d.f}\n`; });
+            }
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `standing_waves_${state.mode}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        const stringCanvas = document.getElementById('string-canvas');
+        const sCtx = stringCanvas.getContext('2d');
+        
+        function initCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = stringCanvas.parentElement.getBoundingClientRect();
+            stringCanvas.width = rect.width * dpr;
+            stringCanvas.height = 250 * dpr;
+            sCtx.scale(dpr, dpr);
+            requestAnimationFrame(drawString);
+        }
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('app-screen').style.display !== 'none') {
+                initCanvas();
+                drawChart();
+            }
+        });
+
+        function drawString(timestamp) {
+            state.animTime = timestamp * 0.01; 
+
+            const width = stringCanvas.width / (window.devicePixelRatio || 1);
+            const height = 250;
+            const padding = 40;
+            const effWidth = width - 2 * padding;
+            const cy = height / 2;
+
+            sCtx.clearRect(0, 0, width, height);
+
+            const baseAmp = 5;
+            const maxAmp = (height / 2) - 30;
+            const currentAmp = baseAmp + (maxAmp - baseAmp) * physics.resonance_factor;
+
+            const f1 = physics.theoretical_fn[1];
+            const visual_n = state.f / f1;
+
+            if (physics.resonance_factor > 0.1) {
+                sCtx.beginPath();
+                sCtx.setLineDash([5, 5]);
+                sCtx.strokeStyle = 'rgba(100, 116, 139, 0.5)';
+                sCtx.lineWidth = 1;
+                for (let x = 0; x <= effWidth; x++) {
+                    let y = cy - currentAmp * Math.sin(Math.PI * visual_n * (x / effWidth));
+                    if (x === 0) sCtx.moveTo(x + padding, y);
+                    else sCtx.lineTo(x + padding, y);
+                }
+                for (let x = effWidth; x >= 0; x--) {
+                    let y = cy + currentAmp * Math.sin(Math.PI * visual_n * (x / effWidth));
+                    sCtx.lineTo(x + padding, y);
+                }
+                sCtx.stroke();
+                sCtx.setLineDash([]);
+                
+                if (physics.resonance_factor > 0.8 && physics.current_n) {
+                    let nodeDist = effWidth / physics.current_n;
+                    for (let i = 0; i < physics.current_n; i++) {
+                        sCtx.fillStyle = i % 2 === 0 ? 'rgba(37, 99, 235, 0.05)' : 'rgba(37, 99, 235, 0.1)';
+                        sCtx.fillRect(padding + i * nodeDist, cy - maxAmp, nodeDist, maxAmp * 2);
+                    }
+                }
+            }
+
+            sCtx.beginPath();
+            sCtx.strokeStyle = '#2563eb';
+            sCtx.lineWidth = 3;
+            for (let x = 0; x <= effWidth; x++) {
+                let normX = x / effWidth;
+                let standingY = currentAmp * Math.sin(Math.PI * visual_n * normX) * Math.cos(state.animTime);
+                let messyAmp = baseAmp * (1 - physics.resonance_factor) * 2;
+                let messyY = messyAmp * Math.sin(Math.PI * visual_n * normX * 2 - state.animTime * 2);
+                let y = cy - (standingY + messyY);
+                if (x === 0) sCtx.moveTo(x + padding, y);
+                else sCtx.lineTo(x + padding, y);
+            }
+            sCtx.stroke();
+
+            sCtx.fillStyle = '#64748b';
+            sCtx.fillRect(padding - 10, cy - 15, 10, 30);
+            sCtx.fillRect(padding + effWidth, cy - 15, 10, 30);
+
+            if (physics.resonance_factor > 0.8 && physics.current_n) {
+                let nodeDist = effWidth / physics.current_n;
+                sCtx.fillStyle = '#dc2626';
+                for (let i = 0; i <= physics.current_n; i++) {
+                    sCtx.beginPath();
+                    sCtx.arc(padding + i * nodeDist, cy, 5, 0, Math.PI * 2);
+                    sCtx.fill();
+                }
+                sCtx.fillStyle = '#16a34a';
+                for (let i = 0; i < physics.current_n; i++) {
+                    let antiX = padding + (i + 0.5) * nodeDist;
+                    let normX = (i + 0.5) / physics.current_n;
+                    let standingY = currentAmp * Math.sin(Math.PI * visual_n * normX) * Math.cos(state.animTime);
+                    sCtx.beginPath();
+                    sCtx.arc(antiX, cy - standingY, 5, 0, Math.PI * 2);
+                    sCtx.fill();
+                }
+            }
+            requestAnimationFrame(drawString);
+        }
+
+        const chartCanvas = document.getElementById('chart-canvas');
+        const cCtx = chartCanvas.getContext('2d');
+
+        function toggleTrendline() {
+            state.showTrendline = !state.showTrendline;
+            const t = translations[lang];
+            document.getElementById('btn_trendline').innerText = state.showTrendline ? t.remove_trendline : t.btn_trendline;
+            document.getElementById('trendline_info').style.display = state.showTrendline && state.data.length > 0 ? 'block' : 'none';
+            drawChart();
+        }
+
+        function drawChart() {
+            const dpr = window.devicePixelRatio || 1;
+            const wStr = window.getComputedStyle(chartCanvas.parentElement).width;
+            const cWidth = parseFloat(wStr) - 30; 
+            const cHeight = 300;
+            
+            chartCanvas.width = cWidth * dpr;
+            chartCanvas.height = cHeight * dpr;
+            cCtx.scale(dpr, dpr);
+
+            const t = translations[lang];
+            const margin = { top: 20, right: 20, bottom: 50, left: 60 };
+            const innerW = cWidth - margin.left - margin.right;
+            const innerH = cHeight - margin.top - margin.bottom;
+
+            cCtx.clearRect(0, 0, cWidth, cHeight);
+
+            // Determine X values and Max bounds based on mode
+            let getX, xMax, axisTitleX;
+            if (state.mode === 'fn') {
+                getX = (d) => d.n; xMax = 8.5; axisTitleX = t.axis_n;
+            } else if (state.mode === 'fl') {
+                getX = (d) => 1/d.L; xMax = 1 / state.minL * 1.1; axisTitleX = t.axis_inv_L;
+            } else if (state.mode === 'ft') {
+                getX = (d) => Math.sqrt(d.T); xMax = Math.sqrt(state.maxT) * 1.1; axisTitleX = t.axis_sqrt_T;
+            }
+
+            const mapX = (val) => margin.left + (val / xMax) * innerW;
+
+            let yMax = Math.max(physics.f_max, ...(state.data.length ? state.data.map(d => d.f) : [0])) * 1.1; 
+            if (yMax < 10) yMax = 10;
+            const mapY = (val) => margin.top + innerH - (val / yMax) * innerH;
+
+            // Draw Grid & Axes
+            cCtx.lineWidth = 1;
+            cCtx.strokeStyle = '#e2e8f0';
+            cCtx.fillStyle = '#64748b';
+            cCtx.font = '12px sans-serif';
+            cCtx.textAlign = 'center';
+            cCtx.textBaseline = 'middle';
+
+            // X Grid
+            const xStepCount = 8;
+            for (let i = 0; i <= xStepCount; i++) {
+                let valX = (xMax / xStepCount) * i;
+                let x = mapX(valX);
+                cCtx.beginPath(); cCtx.moveTo(x, margin.top); cCtx.lineTo(x, margin.top + innerH); cCtx.stroke();
+                // Format label depending on value scale
+                let label = (state.mode === 'fn') ? valX.toFixed(0) : valX.toFixed(2);
+                cCtx.fillText(label, x, margin.top + innerH + 15);
+            }
+
+            // Y Grid 
+            const yStep = yMax > 150 ? 50 : (yMax > 50 ? 20 : 10);
+            cCtx.textAlign = 'right';
+            for (let i = 0; i <= yMax; i += yStep) {
+                let y = mapY(i);
+                cCtx.beginPath(); cCtx.moveTo(margin.left, y); cCtx.lineTo(margin.left + innerW, y); cCtx.stroke();
+                cCtx.fillText(i.toFixed(0), margin.left - 10, y);
+            }
+
+            // Axes lines
+            cCtx.strokeStyle = '#0f172a';
+            cCtx.lineWidth = 2;
+            cCtx.beginPath();
+            cCtx.moveTo(margin.left, margin.top); cCtx.lineTo(margin.left, margin.top + innerH);
+            cCtx.lineTo(margin.left + innerW, margin.top + innerH);
+            cCtx.stroke();
+
+            // Axis Titles
+            cCtx.fillStyle = '#0f172a';
+            cCtx.font = 'bold 14px ' + (lang === 'ar' ? 'Amiri' : (lang === 'he' ? 'Heebo' : 'Inter'));
+            cCtx.textAlign = 'center';
+            cCtx.fillText(axisTitleX, margin.left + innerW / 2, cHeight - 10);
+            
+            cCtx.save();
+            cCtx.translate(15, margin.top + innerH / 2);
+            cCtx.rotate(-Math.PI / 2);
+            cCtx.fillText(t.axis_f, 0, 0);
+            cCtx.restore();
+
+            // Trendline Logic
+            let slope = 0;
+            if (state.showTrendline && state.data.length > 0) {
+                let sumXY = 0, sumX2 = 0;
+                state.data.forEach(d => {
+                    let x = getX(d);
+                    sumXY += x * d.f;
+                    sumX2 += x * x;
+                });
+                slope = sumXY / sumX2;
+
+                cCtx.strokeStyle = '#dc2626';
+                cCtx.lineWidth = 2;
+                cCtx.setLineDash([5, 5]);
+                cCtx.beginPath();
+                cCtx.moveTo(mapX(0), mapY(0));
+                cCtx.lineTo(mapX(xMax), mapY(slope * xMax));
+                cCtx.stroke();
+                cCtx.setLineDash([]);
+
+                let ssTot = 0, ssRes = 0;
+                let meanF = state.data.reduce((sum, d) => sum + d.f, 0) / state.data.length;
+                state.data.forEach(d => {
+                    let f_pred = slope * getX(d);
+                    ssTot += Math.pow(d.f - meanF, 2);
+                    ssRes += Math.pow(d.f - f_pred, 2);
+                });
+                let r2 = ssTot === 0 ? 1 : 1 - (ssRes / ssTot);
+                
+                let varSymbol = state.mode === 'fn' ? 'n' : (state.mode === 'fl' ? '(1/L)' : '\\sqrt{T}');
+                katex.render(`f = ${slope.toFixed(2)} \\cdot ${varSymbol}`, document.getElementById('eq_trend'), {throwOnError: false});
+                document.getElementById('r2_val').innerText = `R² = ${r2.toFixed(4)}`;
+            } else {
+                document.getElementById('trendline_info').style.display = 'none';
+            }
+
+            // Draw Points
+            cCtx.fillStyle = '#16a34a';
+            cCtx.strokeStyle = 'white';
+            cCtx.lineWidth = 1;
+            state.data.forEach(d => {
+                cCtx.beginPath();
+                cCtx.arc(mapX(getX(d)), mapY(d.f), 6, 0, Math.PI * 2);
+                cCtx.fill();
+                cCtx.stroke();
+            });
+
+            updateResultsCard(slope);
+        }
+
+        function updateResultsCard(slope) {
+            let thVal, expVal, unit;
+            
+            // Analyze based on mode
+            if (state.mode === 'fn' || state.mode === 'fl') {
+                // Wave Speed Mode
+                thVal = Math.sqrt(state.T / state.mu);
+                if (state.showTrendline && state.data.length > 0 && slope > 0) {
+                    if (state.mode === 'fn') expVal = 2 * state.L * slope;
+                    if (state.mode === 'fl') expVal = 2 * slope / state.target_n; 
+                }
+            } else if (state.mode === 'ft') {
+                // Density Mode
+                thVal = state.mu;
+                if (state.showTrendline && state.data.length > 0 && slope > 0) {
+                    // slope = n / (2L * sqrt(mu))  => sqrt(mu) = n / (2L * slope)
+                    let sqrt_mu = state.target_n / (2 * state.L * slope);
+                    expVal = sqrt_mu * sqrt_mu;
+                }
+            }
+
+            // Format Output
+            document.getElementById('val_v_th').innerText = state.mode === 'ft' ? thVal.toFixed(4) : thVal.toFixed(1);
+            
+            if (expVal) {
+                document.getElementById('val_v_exp').innerText = state.mode === 'ft' ? expVal.toFixed(4) : expVal.toFixed(1);
+                
+                const diff = Math.abs(expVal - thVal) / thVal * 100;
+                document.getElementById('val_v_diff').innerText = diff.toFixed(1);
+
+                const maxVal = Math.max(thVal, expVal) * 1.2;
+                document.getElementById('bar_v_th').style.width = (thVal / maxVal * 100) + '%';
+                document.getElementById('bar_v_exp').style.width = (expVal / maxVal * 100) + '%';
+            } else {
+                document.getElementById('val_v_exp').innerText = "--";
+                document.getElementById('val_v_diff').innerText = "--";
+                document.getElementById('bar_v_th').style.width = '0%';
+                document.getElementById('bar_v_exp').style.width = '0%';
+            }
+        }
+
+    </script>
 </body>
 </html>
